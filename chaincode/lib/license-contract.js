@@ -86,6 +86,87 @@ class LicenseContract extends Contract {
         return JSON.stringify(license);
     }
 
+    async SuspendLicense(ctx, licenseId) {
+        this._requireSCFHS(ctx);
+        
+        if (!licenseId) {
+            throw new Error('License ID is required');
+        }
+         
+        const key = ctx.stub.createCompositeKey('license', [licenseId]);
+        const data = await ctx.stub.getState(key);
+
+        if (!data || data.length === 0) {
+            throw new Error(`License ${licenseId} does not exist`);
+        }
+
+        const license = JSON.parse(data.toString());
+        
+        if (license.status !== 'ACTIVE') {
+            throw new Error('Only active licenses can be suspended');
+        }
+        // change status
+        license.status = 'SUSPENDED';
+        await ctx.stub.putState(key, Buffer.from(JSON.stringify(license)));
+
+        ctx.stub.setEvent('LicenseSuspended', Buffer.from(JSON.stringify({ licenseId, status: license.status})));
+        return JSON.stringify(license);
+    }
+
+    async ReinstateLicense(ctx, licenseId) {
+        this._requireSCFHS(ctx);
+
+        if (!licenseId) {
+            throw new Error('License ID is required');
+        }
+
+        const key = ctx.stub.createCompositeKey('license', [licenseId]);
+        const data = await ctx.stub.getState(key);
+
+        if (!data || data.length === 0) {
+            throw new Error(`License ${licenseId} does not exist`);
+        }
+
+        const license = JSON.parse(data.toString());
+
+        if (license.status !== 'SUSPENDED') {
+            throw new Error('Only suspended licenses can be reinstated');
+        }
+
+        license.status = 'ACTIVE';
+        await ctx.stub.putState(key, Buffer.from(JSON.stringify(license)));
+
+        ctx.stub.setEvent('LicenseReinstated', Buffer.from(JSON.stringify({ licenseId, status: license.status})));
+        return JSON.stringify(license);
+    }
+
+    async RevokeLicense(ctx, licenseId) {
+        this._requireSCFHS(ctx);
+
+        if (!licenseId) {
+            throw new Error('License ID is required');
+        }
+
+        const key = ctx.stub.createCompositeKey('license', [licenseId]);
+        const data = await ctx.stub.getState(key);
+
+        if (!data || data.length === 0) {
+            throw new Error(`License ${licenseId} does not exist`);
+        }
+
+        const license = JSON.parse(data.toString());
+
+        if (license.status === 'REVOKED') {
+            throw new Error('License is already revoked');
+        }
+
+        license.status = 'REVOKED';
+        await ctx.stub.putState(key, Buffer.from(JSON.stringify(license)));
+
+        ctx.stub.setEvent('LicenseRevoked', Buffer.from(JSON.stringify({ licenseId, status: license.status})));
+        return JSON.stringify(license);
+    }
+
 
     async SavePrivateLicenseData(ctx, licenseId) {
         this._requireSCFHS(ctx);

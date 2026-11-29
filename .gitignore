@@ -5,3 +5,12 @@ coverage/
 *.log
 network/channel-artifacts/
 network/crypto-config/
+# Fabric generated artifacts (contain private keys)
+network/fabric/organizations/peerOrganizations/
+network/fabric/organizations/ordererOrganizations/
+network/fabric/organizations/fabric-ca/
+network/fabric/addOrg3/fabric-ca/
+network/fabric/channel-artifacts/
+network/fabric/system-genesis-block/
+log.txt
+network/fabric/*.tar.gz
