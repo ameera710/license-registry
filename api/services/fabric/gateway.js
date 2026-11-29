@@ -10,7 +10,7 @@ const { ORGS } = require('../../config/orgs');
 const CHANNEL_NAME = 'licensechannel';
 const CHAINCODE_NAME = 'license-registry';
 
-// One open connection per organization, reused across requests
+
 const contracts = {};
 
 async function getFirstDirFileName(dirPath) {
