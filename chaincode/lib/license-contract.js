@@ -105,7 +105,6 @@ class LicenseContract extends Contract {
         if (license.status !== 'ACTIVE') {
             throw new Error('Only active licenses can be suspended');
         }
-        // change status
         license.status = 'SUSPENDED';
         await ctx.stub.putState(key, Buffer.from(JSON.stringify(license)));
 
@@ -165,6 +164,56 @@ class LicenseContract extends Contract {
 
         ctx.stub.setEvent('LicenseRevoked', Buffer.from(JSON.stringify({ licenseId, status: license.status})));
         return JSON.stringify(license);
+    }
+
+    async ReadLicense(ctx, licenseId) {
+        if (!licenseId) {
+            throw new Error('License ID is required');
+        }
+
+        const key = ctx.stub.createCompositeKey('license', [licenseId]);
+        const data = await ctx.stub.getState(key);
+
+        if (!data || data.length === 0) {
+            throw new Error(`License ${licenseId} does not exist`);
+        }
+
+        const license = JSON.parse(data.toString());
+
+        const today = ctx.stub.getDateTimestamp().toISOString().slice(0, 10);
+        if (license.status === 'ACTIVE' && license.expiryDate < today) {
+            license.status = 'EXPIRED';
+        }
+        return JSON.stringify(license);
+    }
+
+    async GetHistory(ctx, licenseId) {
+        if (!licenseId) {
+            throw new Error('License ID is required');
+        }
+
+        const key = ctx.stub.createCompositeKey('license', [licenseId]);
+        const iterator = await ctx.stub.getHistoryForKey(key);
+        const history = [];
+
+        let result = await iterator.next();
+        while (!result.done) {
+            const record = result.value;
+            history.push({
+                txId: record.txId,
+                timestamp: new Date(record.timestamp.seconds * 1000).toISOString(),
+                isDelete: record.isDelete,
+                value: record.isDelete ? null : JSON.parse(record.value.toString('utf8')),
+            });
+            result = await iterator.next();
+        }
+        await iterator.close();
+
+        if (history.length === 0) {
+            throw new Error(`License ${licenseId} does not exist`);
+        }
+
+        return JSON.stringify(history);
     }
 
 
