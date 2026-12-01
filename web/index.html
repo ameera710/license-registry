@@ -3,27 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>License Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <title>Dashboard · License Registry</title>
 </head>
 <body>
-  <header id="topbar" class="topbar"></header>
-  <main class="container">
-    <div class="card">
-      <h2>Professional License Management on a permissioned blockchain</h2>
-      <p>Health-practitioner licenses are issued by the <strong>Saudi Commission for Health Specialties (SCFHSMSP)</strong> and
-         verified by <strong>hospitals (HospitalMSP)</strong> and the <strong>Ministry of Health (MOHMSP)</strong>. Every change is a
-         transaction endorsed by a majority of the organizations, so no single database owner has to be trusted.</p>
-      <div class="grid">
-        <div class="card"><h2>Admin</h2><p class="hint">SCFHS only: issue a license, attach the PDF, renew, suspend, reinstate or revoke.</p><a href="admin.html"><button>Open Admin</button></a></div>
-        <div class="card"><h2>Verify</h2><p class="hint">Any organization: enter a license number, upload the PDF and get a verification report.</p><a href="verify.html"><button>Open Verify</button></a></div>
-        <div class="card"><h2>History</h2><p class="hint">Any organization: full audit trail of a license with transaction IDs.</p><a href="history.html"><button>Open History</button></a></div>
+  <div id="shell" class="shell"></div>
+  <template id="pageTemplate">
+    <div class="card hero">
+      <h2 data-i18n="heroTitle"></h2>
+      <p class="muted" data-i18n="heroText" style="margin-top:6px"></p>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><span data-i18n="step1"></span></div>
+        <div class="step"><div class="n">2</div><span data-i18n="step2"></span></div>
+        <div class="step"><div class="n">3</div><span data-i18n="step3"></span></div>
       </div>
-      <p class="hint">Select your organization and enter its password in the top bar, then press <em>Connect</em>.</p>
     </div>
-  </main>
-  <footer>IT670 · Qassim University · Permissioned Blockchain project</footer>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div class="card-head">
+        <div style="flex:1;min-width:220px"><input type="search" id="search" data-i18n-ph="search"></div>
+        <button type="button" class="btn-ghost" id="refresh" data-i18n="refresh"></button>
+      </div>
+      <div id="dashNotice" class="notice hidden"></div>
+      <div class="table-wrap">
+        <table class="data" id="licTable">
+          <thead><tr>
+            <th data-i18n="colLicense"></th><th data-i18n="colPractitioner"></th><th data-i18n="colSpecialty"></th>
+            <th data-i18n="colExpiry"></th><th data-i18n="colStatus"></th><th data-i18n="colDoc"></th><th data-i18n="colActions"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </template>
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
-  <script>App.renderHeader('home');</script>
+  <script src="js/dashboard.js"></script>
 </body>
 </html>

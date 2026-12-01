@@ -67,6 +67,15 @@ class MockStub {
         });
     }
 
+    async getStateByPartialCompositeKey(objectType, attributes) {
+        const prefix = `\u0000${objectType}\u0000${attributes.length ? attributes.join('\u0000') + '\u0000' : ''}`;
+        const items = [...this.ledger.state.entries()]
+            .filter(([key]) => key.startsWith(prefix))
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([key, value]) => ({ key, value }));
+        return new MockIterator(items);
+    }
+
     async getHistoryForKey(key) {
         return new MockIterator([...(this.ledger.history.get(key) || [])]);
     }

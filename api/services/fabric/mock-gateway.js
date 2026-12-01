@@ -8,12 +8,9 @@
  * Enabled with FABRIC_MODE=mock. Never use it for the real deployment.
  */
 
-const path = require('node:path');
 const { ORGS } = require('../../config/orgs');
-
-const CHAINCODE_DIR = path.resolve(__dirname, '..', '..', '..', 'chaincode');
-const LicenseContract = require(path.join(CHAINCODE_DIR, 'lib', 'license-contract'));
-const { MockLedger, makeContext } = require(path.join(CHAINCODE_DIR, 'test', 'helpers', 'mock-context'));
+const LicenseContract = require('../../../chaincode/lib/license-contract');
+const { MockLedger, makeContext } = require('../../../chaincode/test/helpers/mock-context');
 
 const ledger = new MockLedger();
 const contract = new LicenseContract();

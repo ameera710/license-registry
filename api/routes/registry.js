@@ -8,6 +8,7 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 
 
 const router = express.Router();
 
+router.get('/', controller.listLicenses);
 router.get('/:id', controller.readLicense);
 router.get('/:id/history', controller.getHistory);
 router.post('/:id/document', upload.single('file'), controller.attachDocument);

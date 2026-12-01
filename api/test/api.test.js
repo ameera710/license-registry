@@ -89,6 +89,12 @@ describe('license lifecycle through the API', () => {
         }
     });
 
+    test('GET /api/licenses lists every license', async () => {
+        const r = await api('MOH', 'GET', '/api/licenses');
+        assert.equal(r.status, 200);
+        assert.ok(r.body.some(l => l.licenseId === id));
+    });
+
     test('unknown license returns 404', async () => {
         const r = await api('MOH', 'GET', '/api/licenses/DOES-NOT-EXIST');
         assert.equal(r.status, 404);

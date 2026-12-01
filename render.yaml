@@ -1,0 +1,17 @@
+# Render.com blueprint: one web service running the API + web UI in DEMO mode
+# (real chaincode on an in-memory ledger, no Fabric network). Untested here; see README.
+services:
+  - type: web
+    name: license-registry-demo
+    runtime: node
+    buildCommand: cd chaincode && npm ci && cd ../api && npm ci
+    startCommand: cd api && node server.js
+    envVars:
+      - key: FABRIC_MODE
+        value: mock
+      - key: SCFHS_PASSWORD
+        sync: false
+      - key: HOSPITAL_PASSWORD
+        sync: false
+      - key: MOH_PASSWORD
+        sync: false

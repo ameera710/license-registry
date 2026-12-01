@@ -187,6 +187,28 @@ class LicenseContract extends Contract {
         return JSON.stringify(license);
     }
 
+    async ListLicenses(ctx) {
+        // Read-only query over every license (partial composite key scan).
+        // EXPIRED is derived from the transaction timestamp, like ReadLicense.
+        const today = ctx.stub.getDateTimestamp().toISOString().slice(0, 10);
+        const iterator = await ctx.stub.getStateByPartialCompositeKey('license', []);
+        const licenses = [];
+
+        let result = await iterator.next();
+        while (!result.done) {
+            const license = JSON.parse(result.value.value.toString('utf8'));
+            if (license.status === 'ACTIVE' && license.expiryDate < today) {
+                license.status = 'EXPIRED';
+            }
+            licenses.push(license);
+            result = await iterator.next();
+        }
+        await iterator.close();
+
+        licenses.sort((a, b) => a.licenseId.localeCompare(b.licenseId));
+        return JSON.stringify(licenses);
+    }
+
     async GetHistory(ctx, licenseId) {
         if (!licenseId) {
             throw new Error('License ID is required');

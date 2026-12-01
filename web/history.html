@@ -3,33 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>History · License Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <title>History · License Registry</title>
 </head>
 <body>
-  <header id="topbar" class="topbar"></header>
-  <main class="container">
+  <div id="shell" class="shell"></div>
+  <template id="pageTemplate">
     <section class="card">
-      <h2>License history (audit trail)</h2>
-      <p class="hint">Every write to a license is a committed transaction. The timeline below comes from the ledger's history of the key (<code>GetHistory</code>), so it cannot be edited or deleted by any single organization.</p>
+      <p class="muted" data-i18n="historyHelp"></p>
       <form id="historyForm" class="row" autocomplete="off">
-        <input type="text" id="historyId" placeholder="License ID" style="max-width:260px" required>
-        <button type="submit">Show history</button>
-        <span id="historyBusy" class="hint hidden">querying the ledger…</span>
+        <input type="text" id="historyId" placeholder="LIC-…" style="max-width:260px" required>
+        <button type="submit" data-i18n="showHistory"></button>
+        <span id="historyBusy" class="muted small hidden" data-i18n="querying"></span>
       </form>
-      <div id="historyNotice" class="notice hidden"></div>
+      <div id="historyNotice" class="notice hidden" style="margin-top:12px"></div>
     </section>
 
     <section id="historyCard" class="card hidden">
-      <div class="row" style="justify-content:space-between">
-        <h2 id="historyTitle" style="margin:0"></h2>
-        <span id="historySummary" class="hint"></span>
+      <div class="card-head">
+        <h2 id="historyTitle"></h2>
+        <span id="historySummary" class="pill"></span>
       </div>
-      <ul id="timeline" class="timeline" style="margin-top:20px"></ul>
-      <details><summary>Raw ledger history (JSON)</summary><pre id="rawHistory"></pre></details>
+      <ul id="timeline" class="timeline"></ul>
+      <details><summary data-i18n="rawHistory"></summary><pre id="rawHistory"></pre></details>
     </section>
-  </main>
-  <footer>IT670 · License Registry · Audit viewer</footer>
+  </template>
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
   <script src="js/history.js"></script>
 </body>

@@ -3,69 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin · License Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <title>Admin · License Registry</title>
 </head>
 <body>
-  <header id="topbar" class="topbar"></header>
-  <main class="container">
+  <div id="shell" class="shell"></div>
+  <template id="pageTemplate">
     <div id="roleNotice" class="notice info hidden"></div>
-
-    <section class="card" id="issueCard">
-      <h2>Issue a new license</h2>
-      <form id="issueForm" autocomplete="off">
-        <div class="grid">
-          <div><label>License ID</label><input type="text" name="licenseId" placeholder="LIC-2025-001" required></div>
-          <div><label>Practitioner national ID</label><input type="text" name="practitionerId" placeholder="10xxxxxxxx" required></div>
-          <div><label>Practitioner name</label><input type="text" name="practitionerName" required></div>
-          <div><label>Specialty</label><input type="text" name="specialty" placeholder="Nursing, Pharmacy, …" required></div>
-          <div><label>Issue date</label><input type="date" name="issueDate" required></div>
-          <div><label>Expiry date</label><input type="date" name="expiryDate" required></div>
-          <div><label>License document (PDF, optional)</label><input type="file" name="file" accept="application/pdf,.pdf"></div>
-          <div><label>IPFS CID (optional, filled by the IPFS service)</label><input type="text" name="docCID" placeholder="Qm…"></div>
-        </div>
-        <p class="hint">The PDF itself is stored off-chain. Only its SHA-256 hash (and IPFS CID) are written to the ledger.</p>
-        <div class="row">
-          <button type="submit">Issue license</button>
-          <span id="issueBusy" class="hint hidden">submitting transaction…</span>
-        </div>
-      </form>
-      <div id="issueNotice" class="notice hidden"></div>
-    </section>
-
-    <section class="card">
-      <h2>Manage an existing license</h2>
-      <form id="loadForm" class="row" autocomplete="off">
-        <input type="text" id="manageId" placeholder="License ID" style="max-width:260px" required>
-        <button type="submit" class="secondary">Load</button>
-      </form>
-      <div id="manageNotice" class="notice hidden"></div>
-
-      <div id="manageBox" class="hidden">
-        <h3>Current state</h3>
-        <table class="kv" id="licenseTable"></table>
-
-        <h3>Actions (SCFHS only)</h3>
-        <div class="row">
-          <input type="date" id="renewDate" style="max-width:180px" title="New expiry date">
-          <button id="btnRenew" class="ok">Renew</button>
-          <button id="btnSuspend" class="warn">Suspend</button>
-          <button id="btnReinstate">Reinstate</button>
-          <button id="btnRevoke" class="danger">Revoke</button>
-        </div>
-        <p class="hint">Buttons are enabled according to the license state machine: Active → Suspended → Active, Active → Renewed, any state → Revoked (final).</p>
-
-        <h3>Attach / replace document</h3>
-        <form id="attachForm" class="row" autocomplete="off">
-          <input type="file" name="file" accept="application/pdf,.pdf" style="max-width:320px" required>
-          <input type="text" name="docCID" placeholder="IPFS CID (optional)" style="max-width:220px">
-          <button type="submit" class="secondary">Attach document</button>
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="issueTitle"></h2></div>
+        <form id="issueForm" autocomplete="off">
+          <div class="grid">
+            <div class="field"><label data-i18n="licenseId"></label><input type="text" name="licenseId" placeholder="LIC-2025-001" required></div>
+            <div class="field"><label data-i18n="practitionerId"></label><input type="text" name="practitionerId" placeholder="10xxxxxxxx" required></div>
+            <div class="field"><label data-i18n="practitionerName"></label><input type="text" name="practitionerName" required></div>
+            <div class="field"><label data-i18n="specialty"></label><input type="text" name="specialty" required></div>
+            <div class="field"><label data-i18n="issueDate"></label><input type="date" name="issueDate" required></div>
+            <div class="field"><label data-i18n="expiryDate"></label><input type="date" name="expiryDate" required></div>
+            <div class="field"><label data-i18n="docFile"></label><input type="file" name="file" accept="application/pdf,.pdf"></div>
+            <div class="field"><label data-i18n="docCID"></label><input type="text" name="docCID" placeholder="Qm…"></div>
+          </div>
+          <p class="help" data-i18n="issueHelp"></p>
+          <div class="row" style="margin-top:10px">
+            <button type="submit" data-i18n="issueBtn"></button>
+            <span id="issueBusy" class="muted small hidden" data-i18n="submitting"></span>
+          </div>
         </form>
-        <div id="actionNotice" class="notice hidden"></div>
-      </div>
-    </section>
-  </main>
-  <footer>IT670 · License Registry · Admin console</footer>
+        <div id="issueNotice" class="notice hidden" style="margin-top:12px"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="manageTitle"></h2></div>
+        <form id="loadForm" class="row" autocomplete="off">
+          <input type="text" id="manageId" placeholder="LIC-…" style="max-width:260px" required>
+          <button type="submit" class="btn-ghost" data-i18n="load"></button>
+        </form>
+        <div id="manageNotice" class="notice hidden" style="margin-top:12px"></div>
+
+        <div id="manageBox" class="hidden">
+          <div class="section"><h3 data-i18n="currentState"></h3><table class="kv" id="licenseTable"></table></div>
+          <div class="section">
+            <h3 data-i18n="actions"></h3>
+            <div class="row">
+              <input type="date" id="renewDate" style="max-width:180px" data-i18n-title="newExpiry">
+              <button id="btnRenew" class="btn-ok" data-i18n="renew"></button>
+              <button id="btnSuspend" class="btn-warn" data-i18n="suspend"></button>
+              <button id="btnReinstate" data-i18n="reinstate"></button>
+              <button id="btnRevoke" class="btn-danger" data-i18n="revoke"></button>
+            </div>
+            <p class="help" data-i18n="stateHelp"></p>
+          </div>
+          <div class="section">
+            <h3 data-i18n="attachTitle"></h3>
+            <form id="attachForm" class="row" autocomplete="off">
+              <input type="file" name="file" accept="application/pdf,.pdf" style="max-width:320px" required>
+              <input type="text" name="docCID" placeholder="IPFS CID" style="max-width:200px">
+              <button type="submit" class="btn-ghost" data-i18n="attachBtn"></button>
+            </form>
+          </div>
+          <div id="actionNotice" class="notice hidden" style="margin-top:12px"></div>
+        </div>
+      </section>
+    </div>
+  </template>
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
   <script src="js/admin.js"></script>
 </body>

@@ -31,6 +31,16 @@ async function readLicense(req, res) {
     }
 }
 
+async function listLicenses(req, res) {
+    try {
+        const contract = await getContract(req.org);
+        const result = await contract.evaluateTransaction('ListLicenses');
+        res.json(JSON.parse(decoder.decode(result)));
+    } catch (err) {
+        res.status(statusFor(err)).json({ error: errorMessage(err) });
+    }
+}
+
 async function getHistory(req, res) {
     try {
         const contract = await getContract(req.org);
@@ -75,4 +85,4 @@ function whoAmI(req, res) {
     res.json({ org: req.org, mspId: ORGS[req.org].mspId, canWrite: ORGS[req.org].mspId === 'SCFHSMSP' });
 }
 
-module.exports = { readLicense, getHistory, attachDocument, verifyLicense, whoAmI };
+module.exports = { readLicense, listLicenses, getHistory, attachDocument, verifyLicense, whoAmI };

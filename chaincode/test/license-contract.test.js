@@ -154,6 +154,19 @@ describe('ReadLicense computes EXPIRED from the transaction timestamp', () => {
     });
 });
 
+describe('ListLicenses', () => {
+    test('returns every license with computed status, sorted by id', async () => {
+        await issue();
+        await contract.IssueLicense(makeContext(ledger, { mspId: SCFHS }), 'LIC-000', '1', 'Old', 'Pharmacy', '2020-01-01', '2021-01-01');
+        const list = JSON.parse(await contract.ListLicenses(makeContext(ledger, { mspId: HOSPITAL, now: '2026-06-01T00:00:00Z' })));
+        assert.deepEqual(list.map(l => [l.licenseId, l.status]), [['LIC-000', 'EXPIRED'], ['LIC-001', 'ACTIVE']]);
+    });
+
+    test('empty ledger returns an empty list', async () => {
+        assert.deepEqual(JSON.parse(await contract.ListLicenses(makeContext(ledger))), []);
+    });
+});
+
 describe('GetHistory returns the full audit trail', () => {
     test('one entry per write, in order, with txId and timestamp', async () => {
         await issue('2025-06-01T10:00:00Z');

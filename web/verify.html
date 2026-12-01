@@ -3,44 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Verify · License Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <title>Verify · License Registry</title>
 </head>
 <body>
-  <header id="topbar" class="topbar"></header>
-  <main class="container">
+  <div id="shell" class="shell"></div>
+  <template id="pageTemplate">
     <section class="card">
-      <h2>Verify a license</h2>
-      <p class="hint">Enter the license number and upload the PDF you received. The API computes the file's SHA-256 and the chaincode compares it with the hash recorded on the ledger. Optionally paste the Transaction ID printed on the certificate to confirm it exists on the ledger.</p>
+      <p class="muted" data-i18n="verifyHelp"></p>
       <form id="verifyForm" autocomplete="off">
         <div class="grid">
-          <div><label>License ID</label><input type="text" name="licenseId" placeholder="LIC-2024-001" required></div>
-          <div><label>License document (PDF)</label><input type="file" name="file" accept="application/pdf,.pdf"></div>
-          <div><label>Transaction ID (optional)</label><input type="text" name="txId" placeholder="64-hex Fabric transaction id"></div>
+          <div class="field"><label data-i18n="licenseId"></label><input type="text" name="licenseId" placeholder="LIC-2024-001" required></div>
+          <div class="field"><label data-i18n="verifyFile"></label><input type="file" name="file" accept="application/pdf,.pdf"></div>
+          <div class="field"><label data-i18n="txId"></label><input type="text" name="txId" placeholder="64-hex"></div>
         </div>
-        <div class="row" style="margin-top:12px">
-          <button type="submit">Verify</button>
-          <span id="verifyBusy" class="hint hidden">querying the ledger…</span>
+        <div class="row" style="margin-top:14px">
+          <button type="submit" data-i18n="verifyBtn"></button>
+          <span id="verifyBusy" class="muted small hidden" data-i18n="querying"></span>
         </div>
       </form>
-      <div id="verifyNotice" class="notice hidden"></div>
+      <div id="verifyNotice" class="notice hidden" style="margin-top:12px"></div>
     </section>
 
-    <section id="report" class="card hidden">
+    <section id="report" class="hidden">
       <div id="verdict" class="verdict"></div>
-      <h3>Checks</h3>
-      <ul id="checks" class="checks"></ul>
-      <h3>License</h3>
-      <table class="kv" id="licTable"></table>
-      <h3>Document</h3>
-      <table class="kv" id="docTable"></table>
-      <h3>Ledger</h3>
-      <table class="kv" id="ledgerTable"></table>
-      <p class="hint" id="reportFooter"></p>
-      <details><summary>Raw report (JSON)</summary><pre id="rawReport"></pre></details>
+      <div class="card" style="margin-top:18px">
+        <h3 data-i18n="checks"></h3>
+        <ul id="checks" class="checks"></ul>
+        <div class="grid-2" style="margin-top:20px">
+          <div><h3 data-i18n="secLicense"></h3><table class="kv" id="licTable"></table></div>
+          <div><h3 data-i18n="secDocument"></h3><table class="kv" id="docTable"></table></div>
+        </div>
+        <div class="section"><h3 data-i18n="secLedger"></h3><table class="kv" id="ledgerTable"></table></div>
+        <p class="help" data-i18n="expiredNote" style="margin-top:14px"></p>
+        <details style="margin-top:10px"><summary data-i18n="rawReport"></summary><pre id="rawReport"></pre></details>
+      </div>
     </section>
-  </main>
-  <footer>IT670 · License Registry · Verifier</footer>
+  </template>
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
   <script src="js/verify.js"></script>
 </body>
