@@ -1,0 +1,33 @@
+{
+    "name": "test-network-${ORG}",
+    "version": "1.0.0",
+    "client": {
+        "organization": "${ORG}",
+        "connection": { "timeout": { "peer": { "endorser": "300" } } }
+    },
+    "organizations": {
+        "${ORG}": {
+            "mspid": "${MSP}",
+            "peers": ["peer0.${DOMAIN}"],
+            "certificateAuthorities": ["ca.${DOMAIN}"]
+        }
+    },
+    "peers": {
+        "peer0.${DOMAIN}": {
+            "url": "grpcs://localhost:${P0PORT}",
+            "tlsCACerts": { "pem": "${PEERPEM}" },
+            "grpcOptions": {
+                "ssl-target-name-override": "peer0.${DOMAIN}",
+                "hostnameOverride": "peer0.${DOMAIN}"
+            }
+        }
+    },
+    "certificateAuthorities": {
+        "ca.${DOMAIN}": {
+            "url": "https://localhost:${CAPORT}",
+            "caName": "ca-${ORG}",
+            "tlsCACerts": { "pem": ["${CAPEM}"] },
+            "httpOptions": { "verify": false }
+        }
+    }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <title>History · License Registry</title>
+</head>
+<body>
+  <div id="shell" class="shell"></div>
+  <template id="pageTemplate">
+    <section class="card">
+      <p class="muted" data-i18n="historyHelp"></p>
+      <form id="historyForm" class="row" autocomplete="off">
+        <input type="text" id="historyId" placeholder="LIC-…" style="max-width:260px" required>
+        <button type="submit" data-i18n="showHistory"></button>
+        <span id="historyBusy" class="muted small hidden" data-i18n="querying"></span>
+      </form>
+      <div id="historyNotice" class="notice hidden" style="margin-top:12px"></div>
+    </section>
+
+    <section id="historyCard" class="card hidden">
+      <div class="card-head">
+        <h2 id="historyTitle"></h2>
+        <span id="historySummary" class="pill"></span>
+      </div>
+      <ul id="timeline" class="timeline"></ul>
+      <details><summary data-i18n="rawHistory"></summary><pre id="rawHistory"></pre></details>
+    </section>
+  </template>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/history.js"></script>
+</body>
+</html>

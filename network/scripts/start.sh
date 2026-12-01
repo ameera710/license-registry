@@ -16,7 +16,11 @@ for tool in docker peer cryptogen configtxgen configtxlator jq; do
         exit 1
     fi
 done
-export DOCKER_SOCK="${DOCKER_SOCK:-$HOME/.docker/run/docker.sock}"
+# Docker socket: honour DOCKER_HOST (Linux default /var/run/docker.sock,
+# Docker Desktop on macOS usually ~/.docker/run/docker.sock).
+SOCK="${DOCKER_HOST:-/var/run/docker.sock}"
+export DOCKER_SOCK="${SOCK##unix://}"
+IPFS_COMPOSE="$ROOT/network/ipfs/compose-ipfs.yaml"
 
 cd "$FABRIC"
 
@@ -61,4 +65,10 @@ else
         start
 fi
 
+if [ -f "$IPFS_COMPOSE" ]; then
+    echo "Starting IPFS node (off-chain document storage)..."
+    docker compose -f "$IPFS_COMPOSE" up -d
+fi
+
 echo "Fabric startup procedure completed."
+echo "Next: cd api && npm start   (set <ORG>_PASSWORD values in api/.env first)"
