@@ -90,8 +90,8 @@ code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; 
 .orgcard select option { color: var(--text); }
 .pw-wrap { position: relative; }
 .pw-wrap input { padding-inline-end: 38px; }
-.pw-toggle { position: absolute; inset-inline-end: 4px; top: 4px; width: 30px; height: 30px; padding: 0; border-radius: 6px; background: transparent; border: none; color: rgba(230,238,248,.75); display: grid; place-items: center; }
-.pw-toggle:hover { background: rgba(255,255,255,.14); color: #fff; }
+.pw-toggle { position: absolute; inset-inline-end: 4px; top: 4px; width: 30px; height: 30px; padding: 0; border-radius: 6px; background: transparent; border: none; color: var(--text-2); display: grid; place-items: center; }
+.pw-toggle:hover { background: var(--brand-100); color: var(--brand-700); }
 .pw-toggle svg { width: 17px; height: 17px; }
 .orgcard input::placeholder { color: rgba(255,255,255,.45); }
 .orgcard button { width: 100%; }
