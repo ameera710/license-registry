@@ -67,6 +67,8 @@
     verify: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 11l2 2 3.5-3.5"/></svg>',
     history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>',
     warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.6a3 3 0 0 0 4.2 4.2"/><path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2"/><path d="M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.6 0 3-.3 4.3-.9"/></svg>',
   };
 
   function renderShell(active, title, subtitle) {
@@ -90,7 +92,10 @@
           <select id="orgSelect">
             ${ORGS.map(o => `<option value="${o.key}" ${o.key === session.org ? 'selected' : ''}>${esc(t('org' + o.key))}</option>`).join('')}
           </select>
-          <input id="orgPassword" type="password" placeholder="${esc(t('password'))}" value="${esc(session.password)}">
+          <div class="pw-wrap">
+            <input id="orgPassword" type="password" placeholder="${esc(t('password'))}" value="${esc(session.password)}">
+            <button type="button" id="pwToggle" class="pw-toggle" aria-label="show password" title="${esc(t('showPassword'))}">${ICONS.eye}</button>
+          </div>
           <button type="submit" class="btn-ghost">${esc(t('connect'))}</button>
           <div id="connState" class="conn ${session.connected ? 'ok' : ''}">${session.connected ? esc(t('connectedAs', { msp: me.mspId })) : esc(t('notConnected'))}</div>
         </form>
@@ -117,6 +122,15 @@
     applyI18n(document);
 
     shell.querySelectorAll('.langbar button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+    const pw = document.getElementById('orgPassword');
+    const pwToggle = document.getElementById('pwToggle');
+    pwToggle.addEventListener('click', () => {
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      pwToggle.innerHTML = show ? ICONS.eyeOff : ICONS.eye;
+      pwToggle.title = t(show ? 'hidePassword' : 'showPassword');
+    });
 
     const state = document.getElementById('connState');
     document.getElementById('orgForm').addEventListener('submit', async (e) => {

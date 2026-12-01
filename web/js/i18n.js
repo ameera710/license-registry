@@ -5,7 +5,7 @@ const I18N = {
   en: {
     appName: 'License Registry', appSub: 'Permissioned blockchain · IT670',
     navDashboard: 'Dashboard', navAdmin: 'Admin', navVerify: 'Verify', navHistory: 'History',
-    orgLabel: 'Organization', password: 'Organization password', connect: 'Connect',
+    orgLabel: 'Organization', password: 'Organization password', connect: 'Connect', showPassword: 'Show password', hidePassword: 'Hide password',
     notConnected: 'not connected', connecting: 'connecting…', connectedAs: 'connected as {msp}', wrongPassword: 'wrong password', unreachable: 'API unreachable',
     demoBanner: 'Public demo environment: the real chaincode runs here on an in-memory ledger so the system can be tried without any installation. The full Hyperledger Fabric network (3 organizations, Raft, Docker) is started with network/scripts/start.sh. Data entered here is reset when the demo server restarts.',
     orgSCFHS: 'SCFHS – Saudi Commission for Health Specialties', orgHOSPITAL: 'Hospital', orgMOH: 'MOH – Ministry of Health',
@@ -62,7 +62,7 @@ const I18N = {
   ar: {
     appName: 'سجل الرخص المهنية', appSub: 'بلوكتشين مصرّح بها · IT670',
     navDashboard: 'لوحة التحكم', navAdmin: 'الإدارة', navVerify: 'التحقق', navHistory: 'السجل',
-    orgLabel: 'الجهة', password: 'كلمة مرور الجهة', connect: 'اتصال',
+    orgLabel: 'الجهة', password: 'كلمة مرور الجهة', connect: 'اتصال', showPassword: 'إظهار كلمة المرور', hidePassword: 'إخفاء كلمة المرور',
     notConnected: 'غير متصل', connecting: 'جارٍ الاتصال…', connectedAs: 'متصل بصفة {msp}', wrongPassword: 'كلمة المرور خاطئة', unreachable: 'تعذر الوصول إلى الـ API',
     demoBanner: 'بيئة عرض عامة: كود الـ chaincode الحقيقي يعمل هنا على سجل في الذاكرة لتجربة النظام بدون أي تثبيت. شبكة Hyperledger Fabric الكاملة (3 جهات، Raft، Docker) تُشغَّل بسكربت network/scripts/start.sh. البيانات المدخلة هنا تُعاد عند إعادة تشغيل خادم العرض.',
     orgSCFHS: 'هيئة التخصصات الصحية (SCFHS)', orgHOSPITAL: 'المستشفى', orgMOH: 'وزارة الصحة (MOH)',
