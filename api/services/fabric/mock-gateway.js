@@ -28,8 +28,9 @@ function mockContract(org) {
     return {
         submitTransaction: (fn, ...args) => invoke(org.mspId, fn, args),
         evaluateTransaction: (fn, ...args) => invoke(org.mspId, fn, args),
-        // minimal version of Contract.submit({ arguments, transient }) used for private data
-        submit: (fn, { arguments: args = [], transient } = {}) => invoke(org.mspId, fn, args, { transient }),
+        // Mirrors Contract.submit(name, { arguments, transientData, endorsingOrganizations })
+        // of @hyperledger/fabric-gateway. Only transientData is honoured, exactly like the real SDK.
+        submit: (fn, { arguments: args = [], transientData } = {}) => invoke(org.mspId, fn, args, { transient: transientData }),
     };
 }
 
