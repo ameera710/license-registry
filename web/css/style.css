@@ -109,7 +109,7 @@ code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; 
 .topbar .who .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--brand-100); color: var(--brand-700); display: grid; place-items: center; font-weight: 700; font-size: .75rem; }
 .content { padding: 22px 32px 48px; display: flex; flex-direction: column; gap: 20px; }
 
-.demo-banner { display: flex; gap: 10px; align-items: center; background: #fff7e6; border: 1px solid #f6d9a3; color: #7a4d00; border-radius: var(--radius-sm); padding: 10px 14px; font-size: .88rem; }
+.demo-banner { display: flex; gap: 10px; align-items: center; background: var(--info-bg); border: 1px solid #bdd3fb; color: #1e3a8a; border-radius: var(--radius-sm); padding: 10px 14px; font-size: .86rem; }
 .demo-banner svg { width: 18px; height: 18px; flex: 0 0 18px; }
 
 /* ---------------- cards & forms ---------------- */

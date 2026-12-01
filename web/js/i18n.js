@@ -7,7 +7,7 @@ const I18N = {
     navDashboard: 'Dashboard', navAdmin: 'Admin', navVerify: 'Verify', navHistory: 'History',
     orgLabel: 'Organization', password: 'Organization password', connect: 'Connect',
     notConnected: 'not connected', connecting: 'connecting…', connectedAs: 'connected as {msp}', wrongPassword: 'wrong password', unreachable: 'API unreachable',
-    demoBanner: 'Demo mode: the API is running the real chaincode on an in-memory ledger, not on the Fabric network. New data is lost when the server restarts.',
+    demoBanner: 'Public demo environment: the real chaincode runs here on an in-memory ledger so the system can be tried without any installation. The full Hyperledger Fabric network (3 organizations, Raft, Docker) is started with network/scripts/start.sh. Data entered here is reset when the demo server restarts.',
     orgSCFHS: 'SCFHS – Saudi Commission for Health Specialties', orgHOSPITAL: 'Hospital', orgMOH: 'MOH – Ministry of Health',
     roleIssuer: 'issuing authority', roleReader: 'read & verify',
 
@@ -64,7 +64,7 @@ const I18N = {
     navDashboard: 'لوحة التحكم', navAdmin: 'الإدارة', navVerify: 'التحقق', navHistory: 'السجل',
     orgLabel: 'الجهة', password: 'كلمة مرور الجهة', connect: 'اتصال',
     notConnected: 'غير متصل', connecting: 'جارٍ الاتصال…', connectedAs: 'متصل بصفة {msp}', wrongPassword: 'كلمة المرور خاطئة', unreachable: 'تعذر الوصول إلى الـ API',
-    demoBanner: 'وضع العرض: الـ API يشغّل كود الـ chaincode الحقيقي على سجل في الذاكرة وليس على شبكة Fabric. البيانات الجديدة تُفقد عند إعادة تشغيل الخادم.',
+    demoBanner: 'بيئة عرض عامة: كود الـ chaincode الحقيقي يعمل هنا على سجل في الذاكرة لتجربة النظام بدون أي تثبيت. شبكة Hyperledger Fabric الكاملة (3 جهات، Raft، Docker) تُشغَّل بسكربت network/scripts/start.sh. البيانات المدخلة هنا تُعاد عند إعادة تشغيل خادم العرض.',
     orgSCFHS: 'هيئة التخصصات الصحية (SCFHS)', orgHOSPITAL: 'المستشفى', orgMOH: 'وزارة الصحة (MOH)',
     roleIssuer: 'الجهة المصدرة', roleReader: 'قراءة وتحقق',
 
