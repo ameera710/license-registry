@@ -36,9 +36,16 @@ function describeChange(prev, curr) {
 }
 
 function describeHistory(rawHistory) {
+    // Fabric does not guarantee a display order for history results, so sort
+    // oldest -> newest by the transaction timestamp (stable for equal values).
+    const ordered = rawHistory
+        .map((entry, index) => ({ entry, index }))
+        .sort((a, b) => (String(a.entry.timestamp).localeCompare(String(b.entry.timestamp))) || (a.index - b.index))
+        .map(x => x.entry);
+
     const timeline = [];
     let prev = null;
-    for (const entry of rawHistory) {
+    for (const entry of ordered) {
         if (entry.isDelete || !entry.value) {
             timeline.push({ txId: entry.txId, timestamp: entry.timestamp, event: 'LicenseDeleted', status: null, org: WRITER_BY_POLICY, details: '' });
             prev = null;

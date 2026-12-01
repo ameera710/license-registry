@@ -1,0 +1,103 @@
+:root {
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --text: #1c2430;
+  --muted: #5f6b7a;
+  --line: #dde3ea;
+  --brand: #1f5f8b;
+  --brand-dark: #174a6c;
+  --ok: #1e8e5a;
+  --warn: #b7791f;
+  --danger: #c0392b;
+  --info: #2b6cb0;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+a { color: var(--brand); }
+.container { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+
+/* header */
+.topbar { background: var(--brand); color: #fff; }
+.topbar .inner { max-width: 1040px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.topbar .logo { font-weight: 700; font-size: 1.1rem; letter-spacing: .3px; }
+.topbar .logo small { font-weight: 400; opacity: .8; margin-left: 8px; font-size: .8rem; }
+.topbar nav { display: flex; gap: 4px; }
+.topbar nav a { color: #e8f0f7; text-decoration: none; padding: 6px 12px; border-radius: 6px; }
+.topbar nav a.active, .topbar nav a:hover { background: rgba(255,255,255,.16); color: #fff; }
+.orgbar { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.orgbar select, .orgbar input { padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.4); background: #fff; color: var(--text); }
+.orgbar button { padding: 6px 12px; }
+.conn { font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,.25); }
+.conn.ok { background: var(--ok); }
+.conn.bad { background: var(--danger); }
+
+/* cards & layout */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+.card h2 { margin: 0 0 12px; font-size: 1.15rem; }
+.card h3 { margin: 16px 0 8px; font-size: 1rem; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+input[type=text], input[type=date], input[type=file], select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff; }
+button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid transparent; background: var(--brand); color: #fff; cursor: pointer; }
+button:hover { background: var(--brand-dark); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.secondary { background: #fff; color: var(--brand); border-color: var(--brand); }
+button.warn { background: var(--warn); }
+button.danger { background: var(--danger); }
+button.ok { background: var(--ok); }
+.hint { color: var(--muted); font-size: .85rem; }
+.notice { padding: 12px 14px; border-radius: 8px; background: #fff7e6; border: 1px solid #f3d9a4; color: #7a5200; }
+.notice.error { background: #fdecea; border-color: #f5b5ae; color: #8a1f14; }
+.notice.success { background: #e9f7ef; border-color: #b7e2c8; color: #155e38; }
+.notice.info { background: #e8f1fb; border-color: #bcd4ee; color: #1f3f66; }
+.hidden { display: none !important; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; word-break: break-all; }
+
+/* status badges */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; letter-spacing: .3px; color: #fff; }
+.badge.ACTIVE { background: var(--ok); }
+.badge.SUSPENDED { background: var(--warn); }
+.badge.EXPIRED { background: #d35400; }
+.badge.REVOKED { background: #4a5568; }
+.badge.neutral { background: #8a94a3; }
+
+/* key/value table */
+.kv { width: 100%; border-collapse: collapse; }
+.kv th { text-align: left; color: var(--muted); font-weight: 500; padding: 6px 10px 6px 0; width: 36%; vertical-align: top; }
+.kv td { padding: 6px 0; vertical-align: top; }
+.kv tr + tr th, .kv tr + tr td { border-top: 1px solid var(--line); }
+
+/* verify report */
+.verdict { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius); margin-bottom: 16px; color: #fff; }
+.verdict.VALID { background: var(--ok); }
+.verdict.INVALID { background: var(--danger); }
+.verdict .big { font-size: 1.6rem; font-weight: 700; }
+.checks { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.checks li { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; }
+.checks .icon { font-size: 1.2rem; line-height: 1; }
+.checks .pass .icon { color: var(--ok); }
+.checks .fail .icon { color: var(--danger); }
+.checks .skip .icon { color: var(--muted); }
+.checks small { display: block; color: var(--muted); }
+
+/* timeline */
+.timeline { list-style: none; margin: 0; padding: 0 0 0 26px; border-left: 3px solid var(--line); }
+.timeline li { position: relative; margin: 0 0 18px; padding-left: 18px; }
+.timeline li::before { content: ""; position: absolute; left: -31px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--info); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line); }
+.timeline li.LicenseIssued::before { background: var(--ok); }
+.timeline li.LicenseRenewed::before { background: var(--info); }
+.timeline li.LicenseSuspended::before { background: var(--warn); }
+.timeline li.LicenseReinstated::before { background: var(--ok); }
+.timeline li.LicenseRevoked::before { background: var(--danger); }
+.timeline li.DocumentAttached::before { background: #6b46c1; }
+.timeline .ev { font-weight: 600; }
+.timeline .meta { color: var(--muted); font-size: .85rem; }
+.timeline .meta span + span::before { content: " · "; }
+.timeline .txid { font-size: .8rem; }
+
+details summary { cursor: pointer; color: var(--brand); }
+pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow: auto; font-size: .8rem; }
+footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 32px; }
+@media (max-width: 640px) { .orgbar { margin-left: 0; width: 100%; } }

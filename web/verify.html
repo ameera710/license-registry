@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify · License Registry</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+  <main class="container">
+    <section class="card">
+      <h2>Verify a license</h2>
+      <p class="hint">Enter the license number and upload the PDF you received. The API computes the file's SHA-256 and the chaincode compares it with the hash recorded on the ledger. Optionally paste the Transaction ID printed on the certificate to confirm it exists on the ledger.</p>
+      <form id="verifyForm" autocomplete="off">
+        <div class="grid">
+          <div><label>License ID</label><input type="text" name="licenseId" placeholder="LIC-2024-001" required></div>
+          <div><label>License document (PDF)</label><input type="file" name="file" accept="application/pdf,.pdf"></div>
+          <div><label>Transaction ID (optional)</label><input type="text" name="txId" placeholder="64-hex Fabric transaction id"></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button type="submit">Verify</button>
+          <span id="verifyBusy" class="hint hidden">querying the ledger…</span>
+        </div>
+      </form>
+      <div id="verifyNotice" class="notice hidden"></div>
+    </section>
+
+    <section id="report" class="card hidden">
+      <div id="verdict" class="verdict"></div>
+      <h3>Checks</h3>
+      <ul id="checks" class="checks"></ul>
+      <h3>License</h3>
+      <table class="kv" id="licTable"></table>
+      <h3>Document</h3>
+      <table class="kv" id="docTable"></table>
+      <h3>Ledger</h3>
+      <table class="kv" id="ledgerTable"></table>
+      <p class="hint" id="reportFooter"></p>
+      <details><summary>Raw report (JSON)</summary><pre id="rawReport"></pre></details>
+    </section>
+  </main>
+  <footer>IT670 · License Registry · Verifier</footer>
+  <script src="js/app.js"></script>
+  <script src="js/verify.js"></script>
+</body>
+</html>

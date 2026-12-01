@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · License Registry</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+  <main class="container">
+    <div id="roleNotice" class="notice info hidden"></div>
+
+    <section class="card" id="issueCard">
+      <h2>Issue a new license</h2>
+      <form id="issueForm" autocomplete="off">
+        <div class="grid">
+          <div><label>License ID</label><input type="text" name="licenseId" placeholder="LIC-2025-001" required></div>
+          <div><label>Practitioner national ID</label><input type="text" name="practitionerId" placeholder="10xxxxxxxx" required></div>
+          <div><label>Practitioner name</label><input type="text" name="practitionerName" required></div>
+          <div><label>Specialty</label><input type="text" name="specialty" placeholder="Nursing, Pharmacy, …" required></div>
+          <div><label>Issue date</label><input type="date" name="issueDate" required></div>
+          <div><label>Expiry date</label><input type="date" name="expiryDate" required></div>
+          <div><label>License document (PDF, optional)</label><input type="file" name="file" accept="application/pdf,.pdf"></div>
+          <div><label>IPFS CID (optional, filled by the IPFS service)</label><input type="text" name="docCID" placeholder="Qm…"></div>
+        </div>
+        <p class="hint">The PDF itself is stored off-chain. Only its SHA-256 hash (and IPFS CID) are written to the ledger.</p>
+        <div class="row">
+          <button type="submit">Issue license</button>
+          <span id="issueBusy" class="hint hidden">submitting transaction…</span>
+        </div>
+      </form>
+      <div id="issueNotice" class="notice hidden"></div>
+    </section>
+
+    <section class="card">
+      <h2>Manage an existing license</h2>
+      <form id="loadForm" class="row" autocomplete="off">
+        <input type="text" id="manageId" placeholder="License ID" style="max-width:260px" required>
+        <button type="submit" class="secondary">Load</button>
+      </form>
+      <div id="manageNotice" class="notice hidden"></div>
+
+      <div id="manageBox" class="hidden">
+        <h3>Current state</h3>
+        <table class="kv" id="licenseTable"></table>
+
+        <h3>Actions (SCFHS only)</h3>
+        <div class="row">
+          <input type="date" id="renewDate" style="max-width:180px" title="New expiry date">
+          <button id="btnRenew" class="ok">Renew</button>
+          <button id="btnSuspend" class="warn">Suspend</button>
+          <button id="btnReinstate">Reinstate</button>
+          <button id="btnRevoke" class="danger">Revoke</button>
+        </div>
+        <p class="hint">Buttons are enabled according to the license state machine: Active → Suspended → Active, Active → Renewed, any state → Revoked (final).</p>
+
+        <h3>Attach / replace document</h3>
+        <form id="attachForm" class="row" autocomplete="off">
+          <input type="file" name="file" accept="application/pdf,.pdf" style="max-width:320px" required>
+          <input type="text" name="docCID" placeholder="IPFS CID (optional)" style="max-width:220px">
+          <button type="submit" class="secondary">Attach document</button>
+        </form>
+        <div id="actionNotice" class="notice hidden"></div>
+      </div>
+    </section>
+  </main>
+  <footer>IT670 · License Registry · Admin console</footer>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

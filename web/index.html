@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>License Registry</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+  <main class="container">
+    <div class="card">
+      <h2>Professional License Management on a permissioned blockchain</h2>
+      <p>Health-practitioner licenses are issued by the <strong>Saudi Commission for Health Specialties (SCFHSMSP)</strong> and
+         verified by <strong>hospitals (HospitalMSP)</strong> and the <strong>Ministry of Health (MOHMSP)</strong>. Every change is a
+         transaction endorsed by a majority of the organizations, so no single database owner has to be trusted.</p>
+      <div class="grid">
+        <div class="card"><h2>Admin</h2><p class="hint">SCFHS only: issue a license, attach the PDF, renew, suspend, reinstate or revoke.</p><a href="admin.html"><button>Open Admin</button></a></div>
+        <div class="card"><h2>Verify</h2><p class="hint">Any organization: enter a license number, upload the PDF and get a verification report.</p><a href="verify.html"><button>Open Verify</button></a></div>
+        <div class="card"><h2>History</h2><p class="hint">Any organization: full audit trail of a license with transaction IDs.</p><a href="history.html"><button>Open History</button></a></div>
+      </div>
+      <p class="hint">Select your organization and enter its password in the top bar, then press <em>Connect</em>.</p>
+    </div>
+  </main>
+  <footer>IT670 · Qassim University · Permissioned Blockchain project</footer>
+  <script src="js/app.js"></script>
+  <script>App.renderHeader('home');</script>
+</body>
+</html>
