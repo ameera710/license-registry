@@ -88,11 +88,16 @@ code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; 
   background: rgba(10,30,55,.5); color: #fff; font: inherit; margin-bottom: 8px;
 }
 .orgcard select option { color: var(--text); }
-.pw-wrap { position: relative; }
-.pw-wrap input { padding-inline-end: 38px; }
-.pw-toggle { position: absolute; inset-inline-end: 4px; top: 4px; width: 30px; height: 30px; padding: 0; border-radius: 6px; background: transparent; border: none; color: var(--text-2); display: grid; place-items: center; }
-.pw-toggle:hover { background: var(--brand-100); color: var(--brand-700); }
-.pw-toggle svg { width: 17px; height: 17px; }
+.pw-wrap { position: relative; margin-bottom: 8px; }
+.orgcard .pw-wrap input { margin-bottom: 0; padding-inline-end: 40px; }
+.orgcard .pw-toggle {
+  position: absolute; inset-inline-end: 5px; top: 50%; transform: translateY(-50%);
+  width: 28px; height: 28px; padding: 0; margin: 0; border-radius: 6px; border: none;
+  background: transparent; color: var(--text-3); display: grid; place-items: center; cursor: pointer;
+}
+.orgcard .pw-toggle:hover { background: var(--neutral-bg); color: var(--brand-700); }
+.orgcard .pw-toggle:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 1px; }
+.orgcard .pw-toggle svg { width: 17px; height: 17px; }
 .orgcard input::placeholder { color: rgba(255,255,255,.45); }
 .orgcard button { width: 100%; }
 .conn { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-size: .8rem; color: rgba(230,238,248,.8); }
