@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "License Registry API",
+    "description": "IT670 - Professional License Management on Hyperledger Fabric.\n\nSet the collection variables baseUrl, org (SCFHS | HOSPITAL | MOH) and password before running.\nOnly SCFHS can write; HOSPITAL and MOH can read / verify.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "org", "value": "SCFHS" },
+    { "key": "password", "value": "change-me" },
+    { "key": "licenseId", "value": "LIC-2025-100" }
+  ],
+  "auth": { "type": "noauth" },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": { "type": "text/javascript", "exec": [
+        "pm.request.headers.upsert({ key: 'x-org', value: pm.collectionVariables.get('org') });",
+        "pm.request.headers.upsert({ key: 'x-password', value: pm.collectionVariables.get('password') });"
+      ] }
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health & auth",
+      "item": [
+        { "name": "Health (no auth)", "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200', () => pm.response.to.have.status(200));" ] } } ] },
+        { "name": "Who am I", "request": { "method": "GET", "url": "{{baseUrl}}/api/me" },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200 and mspId present', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().mspId).to.be.a('string'); });" ] } } ] },
+        { "name": "Wrong password -> 401", "request": { "method": "GET", "url": "{{baseUrl}}/api/me", "header": [ { "key": "x-password", "value": "definitely-wrong" } ] },
+          "event": [ { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [ "pm.request.headers.upsert({ key: 'x-org', value: pm.collectionVariables.get('org') }); pm.request.headers.upsert({ key: 'x-password', value: 'definitely-wrong' });" ] } },
+                     { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('401', () => pm.response.to.have.status(401));" ] } } ] }
+      ]
+    },
+    {
+      "name": "1. Write (SCFHS only)",
+      "item": [
+        { "name": "Issue license", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"licenseId\": \"{{licenseId}}\",\n  \"practitionerId\": \"1012345678\",\n  \"practitionerName\": \"Sara Al-Qahtani\",\n  \"specialty\": \"Nursing\",\n  \"issueDate\": \"2025-01-01\",\n  \"expiryDate\": \"2027-01-01\"\n}" } },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('201 ACTIVE', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().status).to.eql('ACTIVE'); });" ] } } ] },
+        { "name": "Attach document (PDF upload)", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses/{{licenseId}}/document",
+            "body": { "mode": "formdata", "formdata": [ { "key": "file", "type": "file", "src": "" }, { "key": "docCID", "value": "", "type": "text" } ] } },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200 with docHash', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().docHash).to.have.lengthOf(64); });" ] } } ] },
+        { "name": "Renew license", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses/{{licenseId}}/renew", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{ \"newExpiryDate\": \"2029-01-01\" }" } },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('expiry extended', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().expiryDate).to.eql('2029-01-01'); });" ] } } ] },
+        { "name": "Suspend license", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses/{{licenseId}}/suspend" },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('SUSPENDED', () => pm.expect(pm.response.json().status).to.eql('SUSPENDED'));" ] } } ] },
+        { "name": "Reinstate license", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses/{{licenseId}}/reinstate" },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('ACTIVE', () => pm.expect(pm.response.json().status).to.eql('ACTIVE'));" ] } } ] },
+        { "name": "Revoke license", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses/{{licenseId}}/revoke" },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('REVOKED', () => pm.expect(pm.response.json().status).to.eql('REVOKED'));" ] } } ] },
+        { "name": "Revoke again -> error (state machine)", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses/{{licenseId}}/revoke" },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('rejected', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().error).to.include('already revoked'); });" ] } } ] }
+      ]
+    },
+    {
+      "name": "2. Read / verify (any org)",
+      "item": [
+        { "name": "Read license (status with computed EXPIRED)", "request": { "method": "GET", "url": "{{baseUrl}}/api/licenses/{{licenseId}}" },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('200', () => { pm.response.to.have.status(200); pm.expect(['ACTIVE','SUSPENDED','REVOKED','EXPIRED']).to.include(pm.response.json().status); });" ] } } ] },
+        { "name": "History (audit trail)", "request": { "method": "GET", "url": "{{baseUrl}}/api/licenses/{{licenseId}}/history" },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('timeline starts with LicenseIssued', () => { const t = pm.response.json().timeline; pm.expect(t[0].event).to.eql('LicenseIssued'); pm.expect(t[0].txId).to.be.a('string'); pm.collectionVariables.set('txId', t[0].txId); });" ] } } ] },
+        { "name": "Verify (upload file)", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses/{{licenseId}}/verify",
+            "body": { "mode": "formdata", "formdata": [ { "key": "file", "type": "file", "src": "" }, { "key": "txId", "value": "{{txId}}", "type": "text" } ] } },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('report has verdict and checks', () => { const r = pm.response.json(); pm.expect(['VALID','INVALID']).to.include(r.verdict); pm.expect(r.checks).to.have.keys('hashMatch','statusValid','lastTxBySCFHS','txIdOnLedger'); });" ] } } ] },
+        { "name": "Verify (hash only, no file)", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses/{{licenseId}}/verify", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{ \"docHash\": \"0000000000000000000000000000000000000000000000000000000000000000\" }" } },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('wrong hash does not match', () => pm.expect(pm.response.json().document.match).to.eql(false));" ] } } ] },
+        { "name": "Unknown license -> 404", "request": { "method": "GET", "url": "{{baseUrl}}/api/licenses/DOES-NOT-EXIST" },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('404', () => pm.response.to.have.status(404));" ] } } ] }
+      ]
+    },
+    {
+      "name": "3. Access control (run with org = HOSPITAL or MOH)",
+      "item": [
+        { "name": "Hospital tries to issue -> Access denied", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{ \"licenseId\": \"LIC-HACK\", \"practitionerId\": \"1\", \"practitionerName\": \"x\", \"specialty\": \"x\", \"issueDate\": \"2025-01-01\", \"expiryDate\": \"2026-01-01\" }" } },
+          "event": [ { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [ "pm.request.headers.upsert({ key: 'x-org', value: 'HOSPITAL' }); pm.request.headers.upsert({ key: 'x-password', value: pm.collectionVariables.get('hospitalPassword') || pm.collectionVariables.get('password') });" ] } },
+                     { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Access denied', () => pm.expect(pm.response.json().error).to.match(/Access denied|Invalid organization/));" ] } } ] },
+        { "name": "MOH tries to revoke -> Access denied", "request": { "method": "POST", "url": "{{baseUrl}}/api/licenses/{{licenseId}}/revoke" },
+          "event": [ { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [ "pm.request.headers.upsert({ key: 'x-org', value: 'MOH' }); pm.request.headers.upsert({ key: 'x-password', value: pm.collectionVariables.get('mohPassword') || pm.collectionVariables.get('password') });" ] } },
+                     { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Access denied', () => pm.expect(pm.response.json().error).to.match(/Access denied|Invalid organization/));" ] } } ] }
+      ]
+    }
+  ]
+}

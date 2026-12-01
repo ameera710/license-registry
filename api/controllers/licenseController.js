@@ -1,6 +1,6 @@
 'use strict';
 
-const { getContract } = require('../services/fabric/gateway');
+const { getContract } = require('../services/fabric');
 
 const decoder = new TextDecoder();
 
