@@ -217,6 +217,90 @@ class LicenseContract extends Contract {
     }
 
 
+    // ---------------------------------------------------------------
+    // Document verification (Member 3)
+    // The full PDF lives off-chain (IPFS). Only its SHA-256 hash (docHash)
+    // and content identifier (docCID) are stored on the ledger.
+    // ---------------------------------------------------------------
+
+    async AttachDocument(ctx, licenseId, docHash, docCID) {
+        this._requireSCFHS(ctx);
+
+        if (!licenseId || !licenseId.trim()) {
+            throw new Error('License ID is required');
+        }
+
+        if (!docHash || !/^[a-f0-9]{64}$/i.test(docHash)) {
+            throw new Error('docHash must be a 64-character hexadecimal SHA-256 digest');
+        }
+
+        const key = ctx.stub.createCompositeKey('license', [licenseId]);
+        const data = await ctx.stub.getState(key);
+
+        if (!data || data.length === 0) {
+            throw new Error(`License ${licenseId} does not exist`);
+        }
+
+        const license = JSON.parse(data.toString());
+
+        if (license.status === 'REVOKED') {
+            throw new Error('Cannot attach a document to a revoked license');
+        }
+
+        license.docHash = docHash.toLowerCase();
+        license.docCID = docCID && docCID.trim() ? docCID.trim() : '';
+
+        await ctx.stub.putState(key, Buffer.from(JSON.stringify(license)));
+
+        ctx.stub.setEvent('DocumentAttached', Buffer.from(JSON.stringify({
+            licenseId,
+            docHash: license.docHash,
+            docCID: license.docCID
+        })));
+        return JSON.stringify(license);
+    }
+
+    async VerifyDocument(ctx, licenseId, docHash) {
+        if (!licenseId || !licenseId.trim()) {
+            throw new Error('License ID is required');
+        }
+
+        if (!docHash || !/^[a-f0-9]{64}$/i.test(docHash)) {
+            throw new Error('docHash must be a 64-character hexadecimal SHA-256 digest');
+        }
+
+        const key = ctx.stub.createCompositeKey('license', [licenseId]);
+        const data = await ctx.stub.getState(key);
+
+        if (!data || data.length === 0) {
+            throw new Error(`License ${licenseId} does not exist`);
+        }
+
+        const license = JSON.parse(data.toString());
+
+        // Expired is never stored; it is derived from the transaction
+        // timestamp so that every endorsing peer computes the same answer.
+        const today = ctx.stub.getDateTimestamp().toISOString().slice(0, 10);
+        const status = (license.status === 'ACTIVE' && license.expiryDate < today)
+            ? 'EXPIRED'
+            : license.status;
+
+        const storedHash = license.docHash || null;
+        const providedHash = docHash.toLowerCase();
+
+        return JSON.stringify({
+            licenseId,
+            status,
+            expiryDate: license.expiryDate,
+            hasDocument: storedHash !== null,
+            storedHash,
+            providedHash,
+            docCID: license.docCID || '',
+            match: storedHash !== null && storedHash === providedHash,
+            checkedAt: ctx.stub.getDateTimestamp().toISOString()
+        });
+    }
+
     async SavePrivateLicenseData(ctx, licenseId) {
         this._requireSCFHS(ctx);
 
