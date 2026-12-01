@@ -23,9 +23,10 @@ async function savePrivateData(contract, licenseId, { practitionerName, practiti
         throw new Error('practitionerName is required');
     }
     const payload = Buffer.from(JSON.stringify({ practitionerName, practitionerId, phone: phone || '' }));
+    // @hyperledger/fabric-gateway option names: arguments, transientData, endorsingOrganizations.
     return contract.submit('SavePrivateLicenseData', {
         arguments: [licenseId],
-        transient: { privateData: payload },
+        transientData: { privateData: payload },
         endorsingOrganizations: ['SCFHSMSP'],
     });
 }
