@@ -34,7 +34,8 @@
     table.innerHTML = `
       <tr><th>${esc(t('licenseId'))}</th><td><strong>${esc(lic.licenseId)}</strong></td></tr>
       <tr><th>${esc(t('kStatus'))}</th><td>${badge(lic.status)}${lic.status === 'EXPIRED' ? ` <span class="muted small">${esc(t('computedNote'))}</span>` : ''}</td></tr>
-      <tr><th>${esc(t('kPractitioner'))}</th><td>${esc(lic.practitionerName)} <span class="muted small">(${esc(lic.practitionerId)})</span></td></tr>
+      <tr><th>${esc(t('kPractitioner'))}</th><td>${lic.private ? `${esc(lic.private.practitionerName)} <span class="muted small">(${esc(lic.private.practitionerId)})</span>` : `<span class="muted small">${esc(t('privateOnly'))}</span>`}</td></tr>
+      <tr><th>${esc(t('kPractitionerHash'))}</th><td><code>${esc(lic.practitionerHash)}</code></td></tr>
       <tr><th>${esc(t('kSpecialty'))}</th><td>${esc(lic.specialty)}</td></tr>
       <tr><th>${esc(t('kDates'))}</th><td>${esc(lic.issueDate)} → ${esc(lic.expiryDate)}</td></tr>
       <tr><th>${esc(t('kHash'))}</th><td>${lic.docHash ? `<code>${esc(lic.docHash)}</code>` : `<span class="muted small">${esc(t('noDoc'))}</span>`}</td></tr>

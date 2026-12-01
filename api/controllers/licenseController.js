@@ -1,6 +1,7 @@
 'use strict';
 
 const { getContract } = require('../services/fabric');
+const { hashPractitionerId, savePrivateData } = require('../services/privacy');
 
 const decoder = new TextDecoder();
 
@@ -10,12 +11,16 @@ function errorMessage(err) {
 
 async function issueLicense(req, res) {
     try {
-        const { licenseId, practitionerId, practitionerName, specialty, issueDate, expiryDate } = req.body;
+        const { licenseId, practitionerId, practitionerName, specialty, issueDate, expiryDate, phone } = req.body;
         const contract = await getContract(req.org);
+        // Only the SHA-256 of the national ID goes on-chain (tx args are public to every org).
+        const practitionerHash = hashPractitionerId(practitionerId);
         const result = await contract.submitTransaction(
-            'IssueLicense', licenseId, practitionerId, practitionerName, specialty, issueDate, expiryDate
+            'IssueLicense', licenseId, practitionerHash, specialty, issueDate, expiryDate
         );
-        res.status(201).json(JSON.parse(decoder.decode(result)));
+        // Name + national ID go to the SCFHS-only private data collection (transient, never in the block).
+        await savePrivateData(contract, licenseId, { practitionerName, practitionerId, phone });
+        res.status(201).json({ ...JSON.parse(decoder.decode(result)), private: { practitionerName, practitionerId } });
     } catch (err) {
         res.status(400).json({ error: errorMessage(err) });
     }

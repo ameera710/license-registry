@@ -1,0 +1,40 @@
+# Two functions (IssueLicense = write, ReadLicense = query) under 3 load levels each.
+test:
+  name: license-registry-benchmark
+  description: Throughput and latency of IssueLicense and ReadLicense on the 3-org Raft network
+  workers:
+    number: 2
+  rounds:
+    - label: issueLicense-10tps
+      description: Issue licenses at a fixed rate of 10 TPS
+      txNumber: 100
+      rateControl: { type: fixed-rate, opts: { tps: 10 } }
+      workload: { module: workloads/issue-license.js, arguments: { prefix: r1 } }
+    - label: issueLicense-25tps
+      txNumber: 200
+      rateControl: { type: fixed-rate, opts: { tps: 25 } }
+      workload: { module: workloads/issue-license.js, arguments: { prefix: r2 } }
+    - label: issueLicense-50tps
+      txNumber: 300
+      rateControl: { type: fixed-rate, opts: { tps: 50 } }
+      workload: { module: workloads/issue-license.js, arguments: { prefix: r3 } }
+    - label: readLicense-50tps
+      description: Query licenses created by the previous rounds
+      txNumber: 300
+      rateControl: { type: fixed-rate, opts: { tps: 50 } }
+      workload: { module: workloads/read-license.js, arguments: { prefix: r1, count: 100 } }
+    - label: readLicense-100tps
+      txNumber: 500
+      rateControl: { type: fixed-rate, opts: { tps: 100 } }
+      workload: { module: workloads/read-license.js, arguments: { prefix: r2, count: 200 } }
+    - label: readLicense-200tps
+      txNumber: 800
+      rateControl: { type: fixed-rate, opts: { tps: 200 } }
+      workload: { module: workloads/read-license.js, arguments: { prefix: r3, count: 300 } }
+
+monitors:
+  resource:
+    - module: docker
+      options:
+        interval: 5
+        containers: ["all"]

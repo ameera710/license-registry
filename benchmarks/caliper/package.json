@@ -3,6 +3,13 @@
     "@grpc/grpc-js": "1.10.3",
     "@hyperledger/caliper-cli": "0.6.0",
     "@hyperledger/caliper-fabric": "0.6.0",
-    "@hyperledger/fabric-gateway": "1.5.0"
+    "@hyperledger/fabric-gateway": "1.5.0",
+    "@hyperledger/caliper-core": "0.6.0"
+  },
+  "name": "license-registry-caliper",
+  "private": true,
+  "scripts": {
+    "bind": "npx caliper bind --caliper-bind-sut fabric:fabric-gateway",
+    "benchmark": "npx caliper launch manager --caliper-workspace . --caliper-networkconfig networks/fabric-network.yaml --caliper-benchconfig benchmarks/license-benchmark.yaml --caliper-flow-only-test --caliper-fabric-gateway-enabled --caliper-report-path report.html"
   }
 }

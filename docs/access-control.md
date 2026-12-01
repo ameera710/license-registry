@@ -5,9 +5,9 @@
 | IssueLicense, RenewLicense | ✅ | ❌ | ❌ | `_requireSCFHS(ctx)` → `ctx.clientIdentity.getMSPID()` |
 | SuspendLicense, ReinstateLicense, RevokeLicense | ✅ | ❌ | ❌ | same |
 | AttachDocument | ✅ | ❌ | ❌ | same |
-| SavePrivateLicenseData | ✅ | ❌ | ❌ | same + collection `memberOnlyWrite` |
-| ReadLicense, GetHistory, VerifyDocument | ✅ | ✅ | ✅ | – |
-| read private data | ✅ | ✅ (collection member) | ❌ | collection policy + `memberOnlyRead` |
+| SavePrivateLicenseData, ReadPrivateLicenseData | ✅ | ❌ | ❌ | same + collection `memberOnlyWrite` / `memberOnlyRead` |
+| ReadLicense, ListLicenses, GetHistory, VerifyDocument | ✅ | ✅ | ✅ | – |
+| read private data (name, national ID) | ✅ | ❌ | ❌ | collection policy `OR('SCFHSMSP.member')` + `memberOnlyRead` |
 
 Layers:
 

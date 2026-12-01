@@ -37,7 +37,7 @@
     ].join('');
 
     document.getElementById('licTable').innerHTML = `
-      <tr><th>${esc(t('kPractitioner'))}</th><td>${esc(r.license.practitionerName)}</td></tr>
+      <tr><th>${esc(t('kPractitionerHash'))}</th><td><code>${esc(r.license.practitionerHash)}</code><div class="muted small">${esc(t('privateOnly'))}</div></td></tr>
       <tr><th>${esc(t('kSpecialty'))}</th><td>${esc(r.license.specialty)}</td></tr>
       <tr><th>${esc(t('kDates'))}</th><td>${esc(r.license.issueDate)} → ${esc(r.license.expiryDate)}</td></tr>
       <tr><th>${esc(t('issuer'))}</th><td><strong>${esc(r.issuer)}</strong></td></tr>`;

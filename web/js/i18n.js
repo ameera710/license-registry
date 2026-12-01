@@ -23,9 +23,9 @@ const I18N = {
     step3: 'The Ministry of Health audits the complete, tamper-evident history of every license.',
 
     adminTitle: 'Admin console', adminSub: 'Issue and manage licenses. Available to SCFHSMSP only.',
-    issueTitle: 'Issue a new license', licenseId: 'License ID', practitionerId: 'Practitioner national ID', practitionerName: 'Practitioner name', specialty: 'Specialty',
+    issueTitle: 'Issue a new license', licenseId: 'License ID', practitionerId: 'Practitioner national ID (private)', practitionerName: 'Practitioner name (private)', specialty: 'Specialty',
     issueDate: 'Issue date', expiryDate: 'Expiry date', docFile: 'License document (PDF, optional)', docCID: 'IPFS CID (optional)',
-    issueHelp: 'The PDF itself is stored off-chain. Only its SHA-256 hash (and IPFS CID) are written to the ledger.',
+    issueHelp: 'Name and national ID go to the SCFHS-only private data collection; the ledger stores a SHA-256 of the national ID. The PDF is stored off-chain; only its SHA-256 hash (and IPFS CID) go on-chain.',
     issueBtn: 'Issue license', submitting: 'submitting transaction…',
     manageTitle: 'Manage an existing license', load: 'Load', currentState: 'Current state', actions: 'Actions',
     renew: 'Renew', suspend: 'Suspend', reinstate: 'Reinstate', revoke: 'Revoke', newExpiry: 'New expiry date',
@@ -34,7 +34,7 @@ const I18N = {
     roleNotice: 'You are connected as {msp}. Only SCFHSMSP can issue or modify licenses, so write actions are disabled. The chaincode enforces this on every peer, not only in this page.',
     issued: 'License {id} issued.', docAttached: 'Document attached, SHA-256:', chooseDate: 'Choose the new expiry date first.',
     confirmRevoke: 'Revoke {id}? This is final and cannot be undone.', succeeded: '{action} succeeded. New status:', failed: '{action} failed: {msg}',
-    kStatus: 'Status', kPractitioner: 'Practitioner', kSpecialty: 'Specialty', kDates: 'Issue / expiry', kHash: 'Document hash', kCID: 'IPFS CID', noDoc: 'no document attached',
+    kStatus: 'Status', kPractitioner: 'Practitioner', kPractitionerHash: 'Practitioner hash (SHA-256 of national ID)', privateOnly: 'name and national ID are private data visible to SCFHS only', kSpecialty: 'Specialty', kDates: 'Issue / expiry', kHash: 'Document hash', kCID: 'IPFS CID', noDoc: 'no document attached',
     computedNote: '(computed from the transaction timestamp, not stored)',
 
     verifyTitle: 'Verify a license', verifySub: 'Confirm a license and its document against the ledger before trusting them.',
@@ -82,7 +82,7 @@ const I18N = {
     adminTitle: 'لوحة الإدارة', adminSub: 'إصدار الرخص وإدارتها. متاحة لهيئة التخصصات الصحية فقط.',
     issueTitle: 'إصدار رخصة جديدة', licenseId: 'رقم الرخصة', practitionerId: 'رقم هوية الممارس', practitionerName: 'اسم الممارس', specialty: 'التخصص',
     issueDate: 'تاريخ الإصدار', expiryDate: 'تاريخ الانتهاء', docFile: 'مستند الرخصة (PDF، اختياري)', docCID: 'معرّف IPFS (اختياري)',
-    issueHelp: 'ملف PDF يُخزن خارج السلسلة. يُكتب على السجل الـ SHA-256 فقط (ومعرّف IPFS).',
+    issueHelp: 'الاسم ورقم الهوية يُحفظان في مجموعة البيانات الخاصة بالهيئة فقط، والسجل العام يخزن SHA-256 لرقم الهوية. ملف PDF يُخزن خارج السلسلة ويُكتب على السجل الـ hash فقط (ومعرّف IPFS).',
     issueBtn: 'إصدار الرخصة', submitting: 'جارٍ إرسال المعاملة…',
     manageTitle: 'إدارة رخصة موجودة', load: 'تحميل', currentState: 'الحالة الحالية', actions: 'الإجراءات',
     renew: 'تجديد', suspend: 'إيقاف', reinstate: 'إعادة تفعيل', revoke: 'إلغاء', newExpiry: 'تاريخ الانتهاء الجديد',
@@ -91,7 +91,7 @@ const I18N = {
     roleNotice: 'أنت متصل بصفة {msp}. الهيئة (SCFHSMSP) وحدها تستطيع إصدار الرخص أو تعديلها، لذلك إجراءات الكتابة معطّلة. الـ chaincode يفرض ذلك على كل peer وليس في هذه الصفحة فقط.',
     issued: 'تم إصدار الرخصة {id}.', docAttached: 'تم إرفاق المستند، SHA-256:', chooseDate: 'اختر تاريخ الانتهاء الجديد أولاً.',
     confirmRevoke: 'إلغاء الرخصة {id}؟ هذا الإجراء نهائي ولا يمكن التراجع عنه.', succeeded: 'نجح إجراء {action}. الحالة الجديدة:', failed: 'فشل إجراء {action}: {msg}',
-    kStatus: 'الحالة', kPractitioner: 'الممارس', kSpecialty: 'التخصص', kDates: 'الإصدار / الانتهاء', kHash: 'hash المستند', kCID: 'معرّف IPFS', noDoc: 'لا يوجد مستند مرفق',
+    kStatus: 'الحالة', kPractitioner: 'الممارس', kPractitionerHash: 'بصمة الممارس (SHA-256 لرقم الهوية)', privateOnly: 'الاسم ورقم الهوية بيانات خاصة تراها الهيئة فقط', kSpecialty: 'التخصص', kDates: 'الإصدار / الانتهاء', kHash: 'hash المستند', kCID: 'معرّف IPFS', noDoc: 'لا يوجد مستند مرفق',
     computedNote: '(محسوبة من وقت المعاملة، غير مخزنة)',
 
     verifyTitle: 'التحقق من رخصة', verifySub: 'تأكد من الرخصة ومستندها مقابل السجل قبل الاعتماد عليهما.',

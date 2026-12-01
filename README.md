@@ -21,9 +21,10 @@
 يتطلب Docker و Fabric binaries (`peer`, `cryptogen`, `configtxgen`, `configtxlator`) و `jq`.
 
 ```bash
-./network/scripts/start.sh --fresh   # أول مرة: الشبكة + القناة licensechannel + MOHMSP + نشر chaincode
+./network/scripts/start.sh --fresh   # أول مرة: الشبكة + القناة licensechannel + MOHMSP + نشر chaincode + عقدة IPFS
 ./network/scripts/start.sh           # تشغيل شبكة موجودة
 ./network/scripts/stop.sh            # إيقاف الحاويات مع الحفاظ على بيانات الـ ledger
+./network/fabric/organizations/ccp-generate.sh   # ملفات الاتصال (connection profiles) لـ Caliper وعملاء SDK
 ```
 
 ### 2) الـ API + الواجهة
@@ -58,21 +59,22 @@ npm run start:mock
 | Method | Path | من | الدالة في الـ chaincode |
 |---|---|---|---|
 | GET | `/api/me` | الكل | – (فحص كلمة المرور) |
-| POST | `/api/licenses` | SCFHS | `IssueLicense` |
+| POST | `/api/licenses` | SCFHS | `IssueLicense` (hash للهوية) + `SavePrivateLicenseData` (الاسم والهوية كـ transient) |
 | POST | `/api/licenses/:id/renew` | SCFHS | `RenewLicense` |
 | POST | `/api/licenses/:id/suspend` | SCFHS | `SuspendLicense` |
 | POST | `/api/licenses/:id/reinstate` | SCFHS | `ReinstateLicense` |
 | POST | `/api/licenses/:id/revoke` | SCFHS | `RevokeLicense` |
 | POST | `/api/licenses/:id/document` (multipart `file`, `docCID`) | SCFHS | `AttachDocument` |
-| GET | `/api/licenses/:id` | الكل | `ReadLicense` (تحسب EXPIRED) |
+| GET | `/api/licenses` | الكل | `ListLicenses` |
+| GET | `/api/licenses/:id` | الكل | `ReadLicense` (تحسب EXPIRED) + للهيئة فقط `ReadPrivateLicenseData` |
 | GET | `/api/licenses/:id/history` | الكل | `GetHistory` |
 | POST | `/api/licenses/:id/verify` (multipart `file`, `txId`) | الكل | `VerifyDocument` + `ReadLicense` + `GetHistory` |
 
 ### 4) الاختبارات
 
 ```bash
-cd chaincode && npm install && npm test   # 23 unit test: الصلاحيات، آلة الحالات، EXPIRED، History، التحقق من المستند
-cd api && npm test                        # 13 integration test عبر HTTP في وضع المحاكاة
+cd chaincode && npm install && npm test   # 28 unit test: الصلاحيات، آلة الحالات، EXPIRED، History، التحقق من المستند
+cd api && npm test                        # 15 integration test عبر HTTP في وضع المحاكاة
 ```
 
 Postman collection: `tests/api/license-registry.postman_collection.json` (اضبط المتغيرات `baseUrl`, `org`, `password`).

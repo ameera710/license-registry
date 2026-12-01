@@ -1,0 +1,19 @@
+# Off-chain document storage: a single IPFS (Kubo) node.
+# Only the document's SHA-256 (docHash) and content id (docCID) are written on-chain.
+# API (RPC) port 5001 is bound to localhost only; 8080 is the read-only gateway.
+services:
+  ipfs:
+    image: ipfs/kubo:v0.32.1
+    container_name: ipfs.license-registry
+    environment:
+      - IPFS_PROFILE=server
+    ports:
+      - "4001:4001"
+      - "127.0.0.1:5001:5001"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ipfs_data:/data/ipfs
+    restart: unless-stopped
+
+volumes:
+  ipfs_data:

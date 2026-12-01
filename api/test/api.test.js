@@ -73,6 +73,18 @@ describe('license lifecycle through the API', () => {
         });
         assert.equal(r.status, 201);
         assert.equal(r.body.status, 'ACTIVE');
+        assert.equal(r.body.practitionerHash, crypto.createHash('sha256').update('1000000001').digest('hex'));
+        assert.ok(!('practitionerId' in r.body) && !('practitionerName' in r.body), 'identity not on the public record');
+        assert.equal(r.body.private.practitionerName, 'Test User');
+    });
+
+    test('private data is visible to SCFHS only', async () => {
+        const scfhs = await api('SCFHS', 'GET', `/api/licenses/${id}`);
+        assert.equal(scfhs.body.private.practitionerId, '1000000001');
+        const hospital = await api('HOSPITAL', 'GET', `/api/licenses/${id}`);
+        assert.equal(hospital.body.private, undefined);
+        assert.equal(hospital.body.practitionerName, undefined);
+        assert.equal(hospital.body.practitionerHash.length, 64);
     });
 
     test('Hospital cannot suspend (403 from chaincode access control)', async () => {
@@ -147,7 +159,7 @@ describe('license lifecycle through the API', () => {
         assert.deepEqual(r.body.timeline.map(t => t.event), [
             'LicenseIssued', 'DocumentAttached', 'LicenseSuspended', 'LicenseReinstated', 'LicenseRevoked',
         ]);
-        assert.ok(r.body.timeline.every(t => t.org === 'SCFHSMSP' && t.txId));
+        assert.ok(r.body.timeline.every(t => t.org === 'SCFHSMSP' && t.orgByPolicy === false && t.txId), 'org comes from the ledger (updatedBy), not from policy');
     });
 
     test('a revoked license verifies as INVALID even with the right file', async () => {

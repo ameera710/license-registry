@@ -66,7 +66,7 @@ async function buildReport(contract, licenseId, opts = {}) {
         license: {
             status: license.status,
             specialty: license.specialty,
-            practitionerName: license.practitionerName,
+            practitionerHash: license.practitionerHash,
             issueDate: license.issueDate,
             expiryDate: license.expiryDate,
             docCID: license.docCID || '',

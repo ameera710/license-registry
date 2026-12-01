@@ -17,8 +17,9 @@ const SCFHS = 'SCFHSMSP';
 const HOSPITAL = 'HospitalMSP';
 const MOH = 'MOHMSP';
 const DOC_HASH = 'a'.repeat(64);
+const PRACT_HASH = 'c'.repeat(64);
 
-const BASE_ARGS = ['LIC-001', '1010101010', 'Sara Ahmed', 'Nursing', '2025-01-01', '2026-12-31'];
+const BASE_ARGS = ['LIC-001', PRACT_HASH, 'Nursing', '2025-01-01', '2026-12-31'];
 
 let contract;
 let ledger;
@@ -38,7 +39,10 @@ describe('Access control (MSP ID check)', () => {
         const ctx = makeContext(ledger, { mspId: SCFHS });
         const license = JSON.parse(await contract.IssueLicense(ctx, ...BASE_ARGS));
         assert.equal(license.status, 'ACTIVE');
+        assert.equal(license.practitionerHash, PRACT_HASH);
+        assert.equal(license.updatedBy, SCFHS);
         assert.equal(ctx.stub.txEvents[0].name, 'LicenseIssued');
+        assert.ok(!('practitionerName' in license) && !('practitionerId' in license), 'no clear identity on-chain');
     });
 
     test('HospitalMSP cannot issue a license', async () => {
@@ -120,6 +124,18 @@ describe('State machine (status transitions)', () => {
         await issue();
         await assert.rejects(issue(), /already exists/);
     });
+
+    test('practitionerHash must be a SHA-256 digest (no clear national ID accepted)', async () => {
+        const ctx = makeContext(ledger, { mspId: SCFHS });
+        await assert.rejects(contract.IssueLicense(ctx, 'LIC-X', '1010101010', 'Nursing', '2025-01-01', '2026-12-31'), /SHA-256/);
+    });
+
+    test('every write stamps updatedBy with the executing MSP', async () => {
+        await issue();
+        const lic = JSON.parse(await contract.SuspendLicense(makeContext(ledger, { mspId: SCFHS, now: '2025-07-01T10:00:00Z' }), 'LIC-001'));
+        assert.equal(lic.updatedBy, SCFHS);
+        assert.equal(lic.updatedAt, '2025-07-01T10:00:00.000Z');
+    });
 });
 
 describe('ReadLicense computes EXPIRED from the transaction timestamp', () => {
@@ -157,7 +173,7 @@ describe('ReadLicense computes EXPIRED from the transaction timestamp', () => {
 describe('ListLicenses', () => {
     test('returns every license with computed status, sorted by id', async () => {
         await issue();
-        await contract.IssueLicense(makeContext(ledger, { mspId: SCFHS }), 'LIC-000', '1', 'Old', 'Pharmacy', '2020-01-01', '2021-01-01');
+        await contract.IssueLicense(makeContext(ledger, { mspId: SCFHS }), 'LIC-000', 'd'.repeat(64), 'Pharmacy', '2020-01-01', '2021-01-01');
         const list = JSON.parse(await contract.ListLicenses(makeContext(ledger, { mspId: HOSPITAL, now: '2026-06-01T00:00:00Z' })));
         assert.deepEqual(list.map(l => [l.licenseId, l.status]), [['LIC-000', 'EXPIRED'], ['LIC-001', 'ACTIVE']]);
     });
@@ -226,17 +242,35 @@ describe('AttachDocument / VerifyDocument', () => {
 });
 
 describe('Private data collection', () => {
-    test('private data is written through transient input to licensePrivateCollection', async () => {
+    const PRIVATE = { privateData: JSON.stringify({ practitionerName: 'Sara Ahmed', practitionerId: '1010101010' }) };
+
+    test('private data is written through transient input and readable by SCFHS only', async () => {
         await issue();
-        const ctx = makeContext(ledger, { mspId: SCFHS, transient: { privateData: JSON.stringify({ name: 'Sara', nationalId: '1010101010' }) } });
+        const ctx = makeContext(ledger, { mspId: SCFHS, transient: PRIVATE });
         const result = JSON.parse(await contract.SavePrivateLicenseData(ctx, 'LIC-001'));
         assert.equal(result.saved, true);
-        const stored = ledger.privateData.get('licensePrivateCollection');
-        assert.equal(stored.size, 1);
+        assert.equal(ledger.privateData.get('licensePrivateCollection').size, 1);
+
+        const read = JSON.parse(await contract.ReadPrivateLicenseData(makeContext(ledger, { mspId: SCFHS }), 'LIC-001'));
+        assert.equal(read.practitionerName, 'Sara Ahmed');
+        assert.equal(read.practitionerId, '1010101010');
+
+        await assert.rejects(contract.ReadPrivateLicenseData(makeContext(ledger, { mspId: HOSPITAL }), 'LIC-001'), /Access denied/);
+        await assert.rejects(contract.ReadPrivateLicenseData(makeContext(ledger, { mspId: MOH }), 'LIC-001'), /Access denied/);
     });
 
-    test('missing transient data is rejected', async () => {
+    test('the public license never contains the private fields', async () => {
+        await issue();
+        await contract.SavePrivateLicenseData(makeContext(ledger, { mspId: SCFHS, transient: PRIVATE }), 'LIC-001');
+        const pub = JSON.parse(await contract.ReadLicense(makeContext(ledger, { mspId: HOSPITAL }), 'LIC-001'));
+        assert.ok(!('practitionerName' in pub) && !('practitionerId' in pub));
+    });
+
+    test('missing / malformed transient data and unknown license are rejected', async () => {
         await issue();
         await assert.rejects(contract.SavePrivateLicenseData(makeContext(ledger, { mspId: SCFHS }), 'LIC-001'), /transient/);
+        await assert.rejects(contract.SavePrivateLicenseData(makeContext(ledger, { mspId: SCFHS, transient: { privateData: '{"x":1}' } }), 'LIC-001'), /practitionerName/);
+        await assert.rejects(contract.SavePrivateLicenseData(makeContext(ledger, { mspId: SCFHS, transient: PRIVATE }), 'NOPE'), /does not exist/);
+        await assert.rejects(contract.SavePrivateLicenseData(makeContext(ledger, { mspId: HOSPITAL, transient: PRIVATE }), 'LIC-001'), /Access denied/);
     });
 });

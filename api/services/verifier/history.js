@@ -21,7 +21,7 @@ const WRITER_BY_POLICY = 'SCFHSMSP';
 
 function describeChange(prev, curr) {
     if (!prev) {
-        return { event: 'LicenseIssued', details: `Issued to ${curr.practitionerName} (${curr.specialty}), valid until ${curr.expiryDate}` };
+        return { event: 'LicenseIssued', details: `${curr.specialty} license, valid ${curr.issueDate} → ${curr.expiryDate}, practitioner ${String(curr.practitionerHash || '').slice(0, 12)}…` };
     }
     if (prev.status !== curr.status) {
         return { event: EVENT_BY_STATUS[curr.status] || 'StatusChanged', details: `${prev.status} -> ${curr.status}` };

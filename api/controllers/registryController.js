@@ -7,6 +7,10 @@
 const { getContract } = require('../services/fabric');
 const { describeHistory } = require('../services/verifier/history');
 const { buildReport, sha256Hex } = require('../services/verifier/verifier');
+const { readPrivateData } = require('../services/privacy');
+const { ORGS } = require('../config/orgs');
+
+const canReadPrivate = org => ORGS[org] && ORGS[org].mspId === 'SCFHSMSP';
 
 const decoder = new TextDecoder();
 
@@ -25,7 +29,11 @@ async function readLicense(req, res) {
     try {
         const contract = await getContract(req.org);
         const result = await contract.evaluateTransaction('ReadLicense', req.params.id);
-        res.json(JSON.parse(decoder.decode(result)));
+        const license = JSON.parse(decoder.decode(result));
+        if (canReadPrivate(req.org)) {
+            license.private = await readPrivateData(contract, req.params.id);
+        }
+        res.json(license);
     } catch (err) {
         res.status(statusFor(err)).json({ error: errorMessage(err) });
     }
@@ -35,7 +43,11 @@ async function listLicenses(req, res) {
     try {
         const contract = await getContract(req.org);
         const result = await contract.evaluateTransaction('ListLicenses');
-        res.json(JSON.parse(decoder.decode(result)));
+        const licenses = JSON.parse(decoder.decode(result));
+        if (canReadPrivate(req.org)) {
+            await Promise.all(licenses.map(async l => { l.private = await readPrivateData(contract, l.licenseId); }));
+        }
+        res.json(licenses);
     } catch (err) {
         res.status(statusFor(err)).json({ error: errorMessage(err) });
     }
@@ -81,7 +93,6 @@ async function verifyLicense(req, res) {
 }
 
 function whoAmI(req, res) {
-    const { ORGS } = require('../config/orgs');
     res.json({ org: req.org, mspId: ORGS[req.org].mspId, canWrite: ORGS[req.org].mspId === 'SCFHSMSP' });
 }
 

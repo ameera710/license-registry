@@ -25,7 +25,7 @@
     tbody.innerHTML = list.map(l => `
       <tr>
         <td><strong>${esc(l.licenseId)}</strong></td>
-        <td>${esc(l.practitionerName)}<div class="muted small">${esc(l.practitionerId)}</div></td>
+        <td>${l.private ? `${esc(l.private.practitionerName)}<div class="muted small">${esc(l.private.practitionerId)}</div>` : `<code title="${esc(t('kPractitionerHash'))}">${esc(String(l.practitionerHash || '').slice(0, 16))}…</code>`}</td>
         <td>${esc(l.specialty)}</td>
         <td>${esc(l.expiryDate)}</td>
         <td>${badge(l.status)}</td>
@@ -40,7 +40,7 @@
 
   function filter() {
     const q = search.value.trim().toLowerCase();
-    renderTable(!q ? all : all.filter(l => [l.licenseId, l.practitionerName, l.specialty, l.status].join(' ').toLowerCase().includes(q)));
+    renderTable(!q ? all : all.filter(l => [l.licenseId, l.private && l.private.practitionerName, l.private && l.private.practitionerId, l.specialty, l.status].join(' ').toLowerCase().includes(q)));
   }
 
   async function load() {
