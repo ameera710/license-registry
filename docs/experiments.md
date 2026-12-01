@@ -13,3 +13,31 @@ Both automated suites run the real chaincode class on an in-memory ledger (`FABR
 ## Performance (Member 1)
 
 Hyperledger Caliper on `IssueLicense` and `ReadLicense` with 3 load levels — see `benchmarks/caliper/`. Results table / chart: _to be filled by Member 1_.
+
+## Caliper ReadLicense Performance Results
+
+**Test date:** December 1, 2026
+
+**Environment:** Local Hyperledger Fabric network with three organizations,
+Raft consensus, licensechannel, and chaincode version 1.2 (sequence 3).
+
+**Tool:** Hyperledger Caliper 0.6.0 with Fabric Gateway.
+
+**Method:** Read-only benchmark using ReadLicense on an existing license
+(LIC001), with 2 workers and 3 load levels.
+
+| Target TPS | Successful | Failed | Throughput (TPS) | Avg Latency (s) |
+|---|---:|---:|---:|---:|
+| 10 | 100 | 0 | 10.2 | 0.02 |
+| 25 | 200 | 0 | 25.2 | 0.02 |
+| 50 | 300 | 0 | 50.2 | 0.01 |
+
+**Results:** All 600 read requests succeeded with zero failures.
+Throughput increased with the configured request rate, while average
+latency remained between 0.01 and 0.02 seconds.
+
+**Limitation:** These results measure read-only performance in one
+local environment. They do not establish maximum network capacity
+or represent write transaction performance.
+
+**Evidence:** Local Caliper report: read-performance-report.html.
