@@ -10,19 +10,35 @@
   const hNotice = document.getElementById('historyNotice');
   const card = document.getElementById('historyCard');
 
+  function friendlyOrganization(code) {
+    const names = { SCFHSMSP: 'orgSCFHS', HospitalMSP: 'orgHOSPITAL', MOHMSP: 'orgMOH' };
+    return t(names[code] || 'orgSCFHS');
+  }
+
+  function friendlyDetails(event) {
+    if (event.event === 'LicenseRenewed') {
+      const match = String(event.details || '').match(/(\d{4}-\d{2}-\d{2})\s*->\s*(\d{4}-\d{2}-\d{2})/);
+      return match ? t('renewalUntil', { date: match[2] }) : '';
+    }
+    return '';
+  }
+
   function render(id, data) {
-    const last = data.timeline[data.timeline.length - 1];
-    document.getElementById('historyTitle').innerHTML = `${esc(id)} &nbsp; ${badge(last.status)}`;
-    document.getElementById('historySummary').textContent = t('txCount', { n: data.timeline.length });
-    document.getElementById('timeline').innerHTML = data.timeline.map((e, i) => `
-      <li class="${esc(e.event)}">
+    const history = Array.isArray(data.timeline) ? data.timeline : [];
+    const last = history[history.length - 1];
+    document.getElementById('historyTitle').innerHTML = `${esc(id)} ${last && last.status ? badge(last.status) : ''}`;
+    document.getElementById('historySummary').textContent = t('txCount', { n: history.length });
+    document.getElementById('timeline').innerHTML = history.map((e, i) => {
+      const key = 'ev' + e.event;
+      const title = t(key) === key ? t('licenseAction') : t(key);
+      const details = friendlyDetails(e);
+      return `<li class="${esc(e.event)}">
         <span class="dot"></span>
-        <div class="ev">${i + 1}. ${esc(t('ev' + e.event) === 'ev' + e.event ? e.event : t('ev' + e.event))} ${e.status ? badge(e.status) : ''}</div>
-        <div class="meta"><span>${fmtDate(e.timestamp)}</span><span>${esc(t('executedBy'))} <strong>${esc(e.org)}</strong>${e.orgByPolicy ? ` <span class="muted">${esc(t('byPolicy'))}</span>` : ''}</span></div>
-        ${e.details ? `<div class="details">${esc(e.details)}</div>` : ''}
-        <div class="txid">Tx ID: <code>${esc(e.txId)}</code></div>
-      </li>`).join('');
-    document.getElementById('rawHistory').textContent = JSON.stringify(data.raw, null, 2);
+        <div class="ev">${esc(title)}</div>
+        <div class="meta"><span>${fmtDate(e.timestamp)}</span><span>${esc(friendlyOrganization(e.org))}</span></div>
+        ${details ? `<div class="details">${esc(details)}</div>` : ''}
+      </li>`;
+    }).join('') || `<li class="empty">${esc(t('noHistory'))}</li>`;
     card.classList.remove('hidden');
     document.getElementById('historyEmpty').classList.add('hidden');
   }

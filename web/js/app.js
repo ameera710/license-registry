@@ -97,7 +97,7 @@
             <button type="button" id="pwToggle" class="pw-toggle" aria-label="show password" title="${esc(t('showPassword'))}">${ICONS.eye}</button>
           </div>
           <button type="submit" class="btn-ghost">${esc(t('connect'))}</button>
-          <div id="connState" class="conn ${session.connected ? 'ok' : ''}">${session.connected ? esc(t('connectedAs', { msp: t('org' + me.key) })) : esc(t('notConnected'))}</div>
+          <div id="connState" class="conn ${session.connected ? 'ok' : ''}">${session.connected ? esc(t('connectedSimple')) : esc(t('notConnected'))}</div>
         </form>
         <div class="langbar" role="group" aria-label="Language / اللغة">
           <button type="button" data-lang="ar" lang="ar" aria-pressed="${lang === 'ar'}" class="${lang === 'ar' ? 'active' : ''}">العربية</button>
@@ -141,7 +141,7 @@
       try {
         const info = await api('GET', '/api/me');
         session.connected = true;
-        state.className = 'conn ok'; state.textContent = t('connectedAs', { msp: t('org' + session.org) });
+        state.className = 'conn ok'; state.textContent = t('connectedSimple');
         document.dispatchEvent(new CustomEvent('org-changed', { detail: info }));
         updateWho();
       } catch (err) {

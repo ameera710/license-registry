@@ -19,45 +19,43 @@
   function render(r) {
     const ok = r.verdict === 'VALID';
     const v = document.getElementById('verdict');
-    v.className = `verdict ${r.verdict}`;
+    v.className = `verdict ${ok ? 'VALID' : 'INVALID'}`;
     v.innerHTML = `
       <div class="ring">${ok ? '✓' : '✕'}</div>
       <div>
         <div class="big">${esc(t(ok ? 'valid' : 'invalid'))}</div>
         <div><strong>${esc(r.licenseId)}</strong> &nbsp; ${badge(r.license.status)}</div>
-        <div class="small" style="opacity:.9">${esc(t('verifiedBy', { org: r.verifiedBy }))}${fmtDate(r.checkedAt)}</div>
+        <div class="small">${esc(t('licenseCheckCompleted'))}</div>
       </div>`;
 
     const c = r.checks;
-    document.getElementById('checks').innerHTML = [
-      check(t('cHash'), c.hashMatch, t('cHashPass'), r.document && !r.document.hasDocument ? t('cHashNoDoc') : t('cHashFail'), t('cHashSkip')),
-      check(t('cStatus'), c.statusValid, t('cStatusPass'), t('cStatusFail', { status: t('s' + r.license.status) }), ''),
-      check(t('cLast'), c.lastTxBySCFHS, t('cLastPass'), t('cLastFail'), ''),
-      check(t('cTx'), c.txIdOnLedger, t('cTxPass', { event: r.txCheck && r.txCheck.event }), t('cTxFail'), t('cTxSkip')),
-    ].join('');
+    // Do not report the document as verified when no document was uploaded.
+    const hashState = c.hashMatch == null ? 'skip' : (c.hashMatch ? 'pass' : 'fail');
+    const checkItems = [
+      ['statusValid', !!c.statusValid, 'licenseStatusChecked', c.statusValid ? 'licenseActive' : 'licenseInactive'],
+      ['issuerVerified', !!c.lastTxBySCFHS, 'issuerChecked', c.lastTxBySCFHS ? 'issuerConfirmed' : 'issuerUnconfirmed'],
+      ['docChecked', hashState, 'documentChecked', hashState === 'skip' ? 'documentNotChecked' : hashState === 'pass' ? 'documentConfirmed' : 'documentMismatch'],
+    ];
+    if (c.txIdOnLedger !== null && c.txIdOnLedger !== undefined) {
+      checkItems.push(['txChecked', !!c.txIdOnLedger, 'transactionChecked', c.txIdOnLedger ? 'transactionConfirmed' : 'transactionMissing']);
+    }
+    document.getElementById('checks').innerHTML = checkItems.map(([key, value, title, msg]) => {
+      const state = value === 'skip' ? 'skip' : value ? 'pass' : 'fail';
+      const symbol = state === 'pass' ? '✓' : state === 'fail' ? '✕' : '–';
+      return `<li class="${state}"><span class="icon">${symbol}</span><div><strong>${esc(t(title))}</strong><small>${esc(t(msg))}</small></div></li>`;
+    }).join('');
 
-    document.getElementById('licTable').innerHTML = `
-      <tr><th>${esc(t('kPractitionerHash'))}</th><td><code>${esc(r.license.practitionerHash)}</code><div class="muted small">${esc(t('privateOnly'))}</div></td></tr>
-      <tr><th>${esc(t('kSpecialty'))}</th><td>${esc(r.license.specialty)}</td></tr>
-      <tr><th>${esc(t('kDates'))}</th><td>${esc(r.license.issueDate)} → ${esc(r.license.expiryDate)}</td></tr>
-      <tr><th>${esc(t('issuer'))}</th><td><strong>${esc(r.issuer)}</strong></td></tr>`;
-
-    const d = r.document;
-    document.getElementById('docTable').innerHTML = d ? `
-      <tr><th>${esc(t('uploadedFile'))}</th><td>${esc(r.fileName || t('hashManual'))}</td></tr>
-      <tr><th>${esc(t('uploadedHash'))}</th><td><code>${esc(d.providedHash)}</code></td></tr>
-      <tr><th>${esc(t('ledgerHash'))}</th><td>${d.storedHash ? `<code>${esc(d.storedHash)}</code>` : `<span class="muted">${esc(t('noneRecorded'))}</span>`}</td></tr>
-      <tr><th>${esc(t('kCID'))}</th><td>${r.license.docCID ? `<code>${esc(r.license.docCID)}</code>` : '<span class="muted">—</span>'}</td></tr>`
-      : `<tr><td class="muted">${esc(t('noFile'))}</td></tr>`;
-
-    const lt = r.lastTransaction;
-    document.getElementById('ledgerTable').innerHTML = `
-      <tr><th>${esc(t('lastTx'))}</th><td>${lt ? `${esc(t('ev' + lt.event) === 'ev' + lt.event ? lt.event : t('ev' + lt.event))} · ${fmtDate(lt.timestamp)} · ${esc(t('by'))} <strong>${esc(lt.org)}</strong>` : '—'}</td></tr>
-      <tr><th>${esc(t('lastTxId'))}</th><td>${lt ? `<code>${esc(lt.txId)}</code>` : '—'}</td></tr>
-      <tr><th>${esc(t('versions'))}</th><td>${r.historyLength} · <a href="history.html?id=${encodeURIComponent(r.licenseId)}">${esc(t('fullHistory'))}</a></td></tr>
-      ${r.txCheck ? `<tr><th>${esc(t('checkedTx'))}</th><td><code>${esc(r.txCheck.txId)}</code> → ${esc(t(r.txCheck.onLedger ? 'found' : 'notFound'))}</td></tr>` : ''}`;
-
-    document.getElementById('rawReport').textContent = JSON.stringify(r, null, 2);
+    const facts = [
+      ['licenseId', r.licenseId],
+      ['kStatus', t('s' + r.license.status)],
+      ['kSpecialty', r.license.specialty],
+      ['issueDate', r.license.issueDate],
+      ['expiryDate', r.license.expiryDate],
+      ['issuer', t('orgSCFHS')],
+    ];
+    document.getElementById('licenseFacts').innerHTML = facts.map(([k,value]) =>
+      `<div class="license-fact"><span>${esc(t(k))}</span><strong>${esc(value || '—')}</strong></div>`).join('');
+    document.getElementById('historyLink').innerHTML = `<a class="btn btn-ghost" href="history.html?id=${encodeURIComponent(r.licenseId)}">${esc(t('fullHistory'))}</a>`;
     report.classList.remove('hidden');
   }
 

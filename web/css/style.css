@@ -358,3 +358,32 @@ button,.btn { border-radius: 10px; }
   .history-search button { width:100%; justify-content:center; }
   .search-toolbar { flex-direction:column; }
 }
+
+/* User-facing simplification */
+.advanced-field { margin-top: 8px; color: var(--text-2); font-size: .85rem; }
+.advanced-field summary { cursor: pointer; color: var(--brand-600); font-size: .83rem; font-weight: 600; }
+.advanced-field[open] > .field, .advanced-field[open] > input { display: block; margin-top: 12px; }
+.issue-card .grid > .advanced-field { grid-column: 1 / -1; }
+.verify-search .grid > .advanced-field { align-self: end; }
+.verify-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 24px; }
+.license-fact { padding: 15px; border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.license-fact span { color: var(--text-2); font-size: .83rem; }
+.license-fact strong { font-size: 1rem; overflow-wrap:anywhere; }
+.verify-links { margin-top: 19px; display:flex; justify-content:flex-end; }
+.timeline .meta { display:flex; gap: 12px; flex-wrap:wrap; }
+.timeline .details { color: var(--text-2); margin-top: 8px; }
+@media(max-width:900px) { .verify-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }}
+@media(max-width:540px) { .verify-facts { grid-template-columns:1fr; }}
+
+/* Simplified automatic PDF document upload */
+.issue-card input[type="file"], .manage-card input[type="file"] {
+  background: #f9fbff;
+  border: 1px dashed #b8cdec;
+  border-radius: 12px;
+  padding: 10px;
+  cursor: pointer;
+}
+.issue-card input[type="file"]:focus-visible, .manage-card input[type="file"]:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}

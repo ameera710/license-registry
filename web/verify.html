@@ -16,7 +16,7 @@
         <div class="grid">
           <div class="field"><label data-i18n="licenseId"></label><input type="text" name="licenseId" placeholder="LIC-2024-001" required></div>
           <div class="field"><label data-i18n="verifyFile"></label><input type="file" name="file" accept="application/pdf,.pdf"></div>
-          <div class="field"><label data-i18n="txId"></label><input type="text" name="txId" placeholder="64-hex"></div>
+          <details class="advanced-field verify-advanced"><summary data-i18n="advancedOptions"></summary><div class="field"><label data-i18n="txId"></label><input type="text" name="txId" placeholder=""></div></details>
         </div>
         <div class="row" style="margin-top:14px">
           <button type="submit" data-i18n="verifyBtn"></button>
@@ -24,7 +24,7 @@
         </div>
       </form>
       <div id="verifyNotice" class="notice hidden" style="margin-top:12px"></div>
-      <details class="inline-explainer"><summary data-i18n="howVerificationWorks"></summary><p data-i18n="verifyHelp"></p></details>
+
     </section>
 
     <section id="report" class="hidden">
@@ -32,13 +32,8 @@
       <div class="card" style="margin-top:18px">
         <h3 data-i18n="checks"></h3>
         <ul id="checks" class="checks"></ul>
-        <div class="grid-2" style="margin-top:20px">
-          <div><h3 data-i18n="secLicense"></h3><table class="kv" id="licTable"></table></div>
-          <div><h3 data-i18n="secDocument"></h3><table class="kv" id="docTable"></table></div>
-        </div>
-        <div class="section"><h3 data-i18n="secLedger"></h3><table class="kv" id="ledgerTable"></table></div>
-        <p class="help" data-i18n="expiredNote" style="margin-top:14px"></p>
-        <details style="margin-top:10px"><summary data-i18n="rawReport"></summary><pre id="rawReport"></pre></details>
+        <div class="verify-facts" id="licenseFacts" aria-label="License details"></div>
+        <div class="verify-links" id="historyLink"></div>
       </div>
     </section>
   </template>

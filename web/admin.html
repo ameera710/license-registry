@@ -24,9 +24,9 @@
             <div class="field"><label data-i18n="issueDate"></label><input type="date" name="issueDate" required></div>
             <div class="field"><label data-i18n="expiryDate"></label><input type="date" name="expiryDate" required></div>
             <div class="field"><label data-i18n="docFile"></label><input type="file" name="file" accept="application/pdf,.pdf"></div>
-            <div class="field"><label data-i18n="docCID"></label><input type="text" name="docCID" placeholder="Qm…"></div>
+
           </div>
-          <p class="help" data-i18n="privateOnly"></p>
+
           <div class="row" style="margin-top:10px">
             <button type="submit" data-i18n="issueBtn"></button>
             <span id="issueBusy" class="muted small hidden" data-i18n="submitting"></span>
@@ -54,13 +54,13 @@
               <button id="btnReinstate" data-i18n="reinstate"></button>
               <button id="btnRevoke" class="btn-danger" data-i18n="revoke"></button>
             </div>
-            <p class="help" data-i18n="stateHelp"></p>
+
           </div>
           <div class="section">
             <h3 data-i18n="attachTitle"></h3>
             <form id="attachForm" class="row" autocomplete="off">
               <input type="file" name="file" accept="application/pdf,.pdf" style="max-width:320px" required>
-              <input type="text" name="docCID" placeholder="IPFS CID" style="max-width:200px">
+
               <button type="submit" class="btn-ghost" data-i18n="attachBtn"></button>
             </form>
           </div>
