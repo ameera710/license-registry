@@ -24,14 +24,16 @@
       </li>`).join('');
     document.getElementById('rawHistory').textContent = JSON.stringify(data.raw, null, 2);
     card.classList.remove('hidden');
+    document.getElementById('historyEmpty').classList.add('hidden');
   }
 
   async function load(id) {
     clearNotice(hNotice);
     card.classList.add('hidden');
+    document.getElementById('historyEmpty').classList.add('hidden');
     busy.classList.remove('hidden');
     try { render(id, await api('GET', `/api/licenses/${encodeURIComponent(id)}/history`)); }
-    catch (err) { notice(hNotice, 'error', esc(err.message)); }
+    catch (err) { notice(hNotice, 'error', esc(err.message)); document.getElementById('historyEmpty').classList.remove('hidden'); }
     finally { busy.classList.add('hidden'); }
   }
 

@@ -3,15 +3,16 @@
 /* English / Arabic dictionary. Keys are used with data-i18n="key" in HTML and t('key') in JS. */
 const I18N = {
   en: {
+    systemTitle: 'Professional License Management',
     appName: 'License Registry', appSub: 'Permissioned blockchain · IT670',
     navDashboard: 'Dashboard', navAdmin: 'Admin', navVerify: 'Verify', navHistory: 'History',
     orgLabel: 'Organization', password: 'Organization password', connect: 'Connect', showPassword: 'Show password', hidePassword: 'Hide password',
     notConnected: 'not connected', connecting: 'connecting…', connectedAs: 'connected as {msp}', wrongPassword: 'wrong password', unreachable: 'API unreachable',
     demoBanner: 'Public demo environment: the real chaincode runs here on an in-memory ledger so the system can be tried without any installation. The full Hyperledger Fabric network (3 organizations, Raft, Docker) is started with network/scripts/start.sh. Data entered here is reset when the demo server restarts.',
-    orgSCFHS: 'SCFHS – Saudi Commission for Health Specialties', orgHOSPITAL: 'Hospital', orgMOH: 'MOH – Ministry of Health',
+    orgSCFHS: 'Saudi Commission for Health Specialties', orgHOSPITAL: 'Hospital', orgMOH: 'Ministry of Health',
     roleIssuer: 'issuing authority', roleReader: 'read & verify',
 
-    dashTitle: 'Dashboard', dashSub: 'All licenses recorded on the ledger, with their current computed status.',
+    dashTitle: 'Dashboard', dashSub: 'Manage professional licenses in one place.',
     statTotal: 'Total', statActive: 'Active', statSuspended: 'Suspended', statExpired: 'Expired', statRevoked: 'Revoked',
     search: 'Search by license ID, name or specialty…', refresh: 'Refresh',
     colLicense: 'License', colPractitioner: 'Practitioner', colSpecialty: 'Specialty', colExpiry: 'Expiry', colStatus: 'Status', colDoc: 'Document', colActions: 'Actions',
@@ -22,7 +23,7 @@ const I18N = {
     step2: 'Hospitals verify the license number and the document against the ledger before hiring.',
     step3: 'The Ministry of Health audits the complete, tamper-evident history of every license.',
 
-    adminTitle: 'Admin console', adminSub: 'Issue and manage licenses. Available to SCFHSMSP only.',
+    adminTitle: 'License management', adminSub: 'Issue, search and manage licenses.',
     issueTitle: 'Issue a new license', licenseId: 'License ID', practitionerId: 'Practitioner national ID (private)', practitionerName: 'Practitioner name (private)', specialty: 'Specialty',
     issueDate: 'Issue date', expiryDate: 'Expiry date', docFile: 'License document (PDF, optional)', docCID: 'IPFS CID (optional)',
     issueHelp: 'Name and national ID go to the SCFHS-only private data collection; the ledger stores a SHA-256 of the national ID. The PDF is stored off-chain; only its SHA-256 hash (and IPFS CID) go on-chain.',
@@ -37,8 +38,9 @@ const I18N = {
     kStatus: 'Status', kPractitioner: 'Practitioner', kPractitionerHash: 'Practitioner hash (SHA-256 of national ID)', privateOnly: 'name and national ID are private data visible to SCFHS only', kSpecialty: 'Specialty', kDates: 'Issue / expiry', kHash: 'Document hash', kCID: 'IPFS CID', noDoc: 'no document attached',
     computedNote: '(computed from the transaction timestamp, not stored)',
 
-    verifyTitle: 'Verify a license', verifySub: 'Confirm a license and its document against the ledger before trusting them.',
+    verifyTitle: 'License verification', verifySub: 'Check license status and document authenticity.',
     verifyHelp: 'Enter the license number and upload the PDF you received. The API computes the file\'s SHA-256 and the chaincode compares it with the hash recorded on the ledger. Optionally paste the Transaction ID printed on the certificate to confirm it exists on the ledger.',
+    howVerificationWorks: 'How verification works', historyEmptyText: 'Enter a license number to view its history.',
     verifyFile: 'License document (PDF)', txId: 'Transaction ID (optional)', verifyBtn: 'Verify', querying: 'querying the ledger…',
     valid: 'VALID', invalid: 'INVALID', verifiedBy: 'verified by {org} at ',
     checks: 'Checks', cHash: 'Document hash matches ledger', cHashPass: 'SHA-256 of the uploaded file equals the docHash stored on-chain.', cHashFail: 'The file was modified or is not the registered document.', cHashNoDoc: 'No document hash is recorded for this license.', cHashSkip: 'No file or hash provided.',
@@ -52,7 +54,7 @@ const I18N = {
     by: 'by', expiredNote: 'EXPIRED is never stored on the ledger: the chaincode derives it from the transaction timestamp so that every peer computes the same result.',
     rawReport: 'Raw report (JSON)',
 
-    historyTitle: 'License history', historySub: 'Complete, tamper-evident audit trail of a license.',
+    historyTitle: 'License history', historySub: 'Review recorded license transactions.',
     historyHelp: 'Every write to a license is a committed transaction. The timeline comes from the ledger\'s history of the key (GetHistory), so it cannot be edited or deleted by any single organization.',
     showHistory: 'Show history', txCount: '{n} transaction(s) on the ledger', executedBy: 'executed by', byPolicy: '(write access restricted to SCFHSMSP by chaincode)', rawHistory: 'Raw ledger history (JSON)',
     evLicenseIssued: 'License issued', evLicenseRenewed: 'License renewed', evLicenseSuspended: 'License suspended', evLicenseReinstated: 'License reinstated', evLicenseRevoked: 'License revoked', evDocumentAttached: 'Document attached', evLicenseUpdated: 'License updated', evLicenseDeleted: 'License deleted',
@@ -60,15 +62,16 @@ const I18N = {
     footer: 'IT670 · Qassim University · Professional License Management on Hyperledger Fabric',
   },
   ar: {
+    systemTitle: 'إدارة الرخص المهنية',
     appName: 'سجل الرخص المهنية', appSub: 'بلوكتشين مصرّح بها · IT670',
     navDashboard: 'لوحة التحكم', navAdmin: 'الإدارة', navVerify: 'التحقق', navHistory: 'السجل',
     orgLabel: 'الجهة', password: 'كلمة مرور الجهة', connect: 'اتصال', showPassword: 'إظهار كلمة المرور', hidePassword: 'إخفاء كلمة المرور',
     notConnected: 'غير متصل', connecting: 'جارٍ الاتصال…', connectedAs: 'متصل بصفة {msp}', wrongPassword: 'كلمة المرور خاطئة', unreachable: 'تعذر الوصول إلى الـ API',
     demoBanner: 'بيئة عرض عامة: كود الـ chaincode الحقيقي يعمل هنا على سجل في الذاكرة لتجربة النظام بدون أي تثبيت. شبكة Hyperledger Fabric الكاملة (3 جهات، Raft، Docker) تُشغَّل بسكربت network/scripts/start.sh. البيانات المدخلة هنا تُعاد عند إعادة تشغيل خادم العرض.',
-    orgSCFHS: 'هيئة التخصصات الصحية (SCFHS)', orgHOSPITAL: 'المستشفى', orgMOH: 'وزارة الصحة (MOH)',
+    orgSCFHS: 'الهيئة السعودية للتخصصات الصحية', orgHOSPITAL: 'المستشفى', orgMOH: 'وزارة الصحة',
     roleIssuer: 'الجهة المصدرة', roleReader: 'قراءة وتحقق',
 
-    dashTitle: 'لوحة التحكم', dashSub: 'جميع الرخص المسجلة على السجل الموزع مع حالتها الحالية المحسوبة.',
+    dashTitle: 'لوحة التحكم', dashSub: 'إدارة سجل الرخص المهنية للممارسين الصحيين.',
     statTotal: 'الإجمالي', statActive: 'سارية', statSuspended: 'موقوفة', statExpired: 'منتهية', statRevoked: 'ملغاة',
     search: 'بحث برقم الرخصة أو الاسم أو التخصص…', refresh: 'تحديث',
     colLicense: 'الرخصة', colPractitioner: 'الممارس', colSpecialty: 'التخصص', colExpiry: 'الانتهاء', colStatus: 'الحالة', colDoc: 'المستند', colActions: 'إجراءات',
@@ -79,7 +82,7 @@ const I18N = {
     step2: 'المستشفى يتحقق من رقم الرخصة والمستند مقابل السجل قبل التوظيف.',
     step3: 'وزارة الصحة تراجع التاريخ الكامل غير القابل للتلاعب لكل رخصة.',
 
-    adminTitle: 'لوحة الإدارة', adminSub: 'إصدار الرخص وإدارتها. متاحة لهيئة التخصصات الصحية فقط.',
+    adminTitle: 'إدارة الرخص', adminSub: 'إصدار الرخص وإدارتها والاستعلام عنها.',
     issueTitle: 'إصدار رخصة جديدة', licenseId: 'رقم الرخصة', practitionerId: 'رقم هوية الممارس', practitionerName: 'اسم الممارس', specialty: 'التخصص',
     issueDate: 'تاريخ الإصدار', expiryDate: 'تاريخ الانتهاء', docFile: 'مستند الرخصة (PDF، اختياري)', docCID: 'معرّف IPFS (اختياري)',
     issueHelp: 'الاسم ورقم الهوية يُحفظان في مجموعة البيانات الخاصة بالهيئة فقط، والسجل العام يخزن SHA-256 لرقم الهوية. ملف PDF يُخزن خارج السلسلة ويُكتب على السجل الـ hash فقط (ومعرّف IPFS).',
@@ -94,8 +97,9 @@ const I18N = {
     kStatus: 'الحالة', kPractitioner: 'الممارس', kPractitionerHash: 'بصمة الممارس (SHA-256 لرقم الهوية)', privateOnly: 'الاسم ورقم الهوية بيانات خاصة تراها الهيئة فقط', kSpecialty: 'التخصص', kDates: 'الإصدار / الانتهاء', kHash: 'hash المستند', kCID: 'معرّف IPFS', noDoc: 'لا يوجد مستند مرفق',
     computedNote: '(محسوبة من وقت المعاملة، غير مخزنة)',
 
-    verifyTitle: 'التحقق من رخصة', verifySub: 'تأكد من الرخصة ومستندها مقابل السجل قبل الاعتماد عليهما.',
+    verifyTitle: 'التحقق من صحة الرخصة', verifySub: 'تحقق من صحة الرخصة والمستند المسجل.',
     verifyHelp: 'أدخل رقم الرخصة وارفع ملف PDF الذي استلمته. يحسب الـ API الـ SHA-256 للملف ويقارنه الـ chaincode بالـ hash المسجل على السجل. يمكنك أيضاً لصق رقم المعاملة المطبوع على الشهادة للتأكد من وجوده على السجل.',
+    howVerificationWorks: 'كيف تتم عملية التحقق؟', historyEmptyText: 'أدخل رقم الرخصة لعرض سجل المعاملات.',
     verifyFile: 'مستند الرخصة (PDF)', txId: 'رقم المعاملة (اختياري)', verifyBtn: 'تحقق', querying: 'جارٍ الاستعلام من السجل…',
     valid: 'صالحة', invalid: 'غير صالحة', verifiedBy: 'تم التحقق بواسطة {org} في ',
     checks: 'الفحوصات', cHash: 'hash المستند يطابق السجل', cHashPass: 'الـ SHA-256 للملف المرفوع يساوي الـ docHash المخزن على السلسلة.', cHashFail: 'الملف معدّل أو ليس المستند المسجل.', cHashNoDoc: 'لا يوجد hash مستند مسجل لهذه الرخصة.', cHashSkip: 'لم يُقدم ملف أو hash.',
@@ -109,7 +113,7 @@ const I18N = {
     by: 'بواسطة', expiredNote: 'الحالة «منتهية» لا تُخزن على السجل أبداً: يشتقها الـ chaincode من وقت المعاملة حتى تحسب كل الـ peers النتيجة نفسها.',
     rawReport: 'التقرير الخام (JSON)',
 
-    historyTitle: 'سجل الرخصة', historySub: 'مسار تدقيق كامل وغير قابل للتلاعب للرخصة.',
+    historyTitle: 'سجل الرخصة', historySub: 'تتبّع جميع العمليات المسجلة على الرخصة.',
     historyHelp: 'كل كتابة على الرخصة هي معاملة مثبتة. الخط الزمني يأتي من تاريخ المفتاح في السجل (GetHistory)، فلا تستطيع أي جهة بمفردها تعديله أو حذفه.',
     showHistory: 'عرض السجل', txCount: '{n} معاملة على السجل', executedBy: 'نفذتها', byPolicy: '(الكتابة مقصورة على SCFHSMSP بواسطة الـ chaincode)', rawHistory: 'السجل الخام (JSON)',
     evLicenseIssued: 'إصدار الرخصة', evLicenseRenewed: 'تجديد الرخصة', evLicenseSuspended: 'إيقاف الرخصة', evLicenseReinstated: 'إعادة تفعيل الرخصة', evLicenseRevoked: 'إلغاء الرخصة', evDocumentAttached: 'إرفاق مستند', evLicenseUpdated: 'تحديث الرخصة', evLicenseDeleted: 'حذف الرخصة',
@@ -119,7 +123,7 @@ const I18N = {
 };
 
 function currentLang() {
-  try { return localStorage.getItem('lang') || 'en'; } catch (_) { return 'en'; }
+  try { return localStorage.getItem('lang') || 'ar'; } catch (_) { return 'ar'; }
 }
 
 function t(key, vars) {

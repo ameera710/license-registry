@@ -79,7 +79,7 @@
       <aside class="sidebar">
         <div class="brand">
           <div class="mark">${ICONS.logo}</div>
-          <div><div class="name">${esc(t('appName'))}</div><div class="sub">${esc(t('appSub'))}</div></div>
+          <div><div class="name">${esc(t('appName'))}</div></div>
         </div>
         <nav class="nav">
           <a href="index.html"   class="${active === 'dashboard' ? 'active' : ''}">${ICONS.dashboard}<span>${esc(t('navDashboard'))}</span></a>
@@ -97,22 +97,22 @@
             <button type="button" id="pwToggle" class="pw-toggle" aria-label="show password" title="${esc(t('showPassword'))}">${ICONS.eye}</button>
           </div>
           <button type="submit" class="btn-ghost">${esc(t('connect'))}</button>
-          <div id="connState" class="conn ${session.connected ? 'ok' : ''}">${session.connected ? esc(t('connectedAs', { msp: me.mspId })) : esc(t('notConnected'))}</div>
+          <div id="connState" class="conn ${session.connected ? 'ok' : ''}">${session.connected ? esc(t('connectedAs', { msp: t('org' + me.key) })) : esc(t('notConnected'))}</div>
         </form>
-        <div class="langbar">
-          <button type="button" data-lang="en" class="${lang === 'en' ? 'active' : ''}">English</button>
-          <button type="button" data-lang="ar" class="${lang === 'ar' ? 'active' : ''}">العربية</button>
+        <div class="langbar" role="group" aria-label="Language / اللغة">
+          <button type="button" data-lang="ar" lang="ar" aria-pressed="${lang === 'ar'}" class="${lang === 'ar' ? 'active' : ''}">العربية</button>
+          <button type="button" data-lang="en" lang="en" aria-pressed="${lang === 'en'}" class="${lang === 'en' ? 'active' : ''}">English</button>
         </div>
       </aside>
       <div class="main">
         <div class="topbar">
           <div class="title"><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>
-          <div class="who"><div class="avatar">${esc(me.key.slice(0, 2))}</div><div><strong>${esc(me.mspId)}</strong><div class="muted small">${esc(t(me.roleKey))}</div></div></div>
+
         </div>
         <div class="content">
           <div id="demoBanner" class="demo-banner hidden">${ICONS.warn}<span>${esc(t('demoBanner'))}</span></div>
           <div id="page"></div>
-          <div class="foot">${esc(t('footer'))}</div>
+          <div class="foot" id="appFooter">${esc(t("org" + session.org))} · ${esc(t("systemTitle"))}</div>
         </div>
       </div>`;
 
@@ -141,7 +141,7 @@
       try {
         const info = await api('GET', '/api/me');
         session.connected = true;
-        state.className = 'conn ok'; state.textContent = t('connectedAs', { msp: info.mspId });
+        state.className = 'conn ok'; state.textContent = t('connectedAs', { msp: t('org' + session.org) });
         document.dispatchEvent(new CustomEvent('org-changed', { detail: info }));
         updateWho();
       } catch (err) {
@@ -154,8 +154,10 @@
     });
 
     function updateWho() {
-      const who = orgInfo();
-      shell.querySelector('.who').innerHTML = `<div class="avatar">${esc(who.key.slice(0, 2))}</div><div><strong>${esc(who.mspId)}</strong><div class="muted small">${esc(t(who.roleKey))}</div></div>`;
+      const footer = document.getElementById('appFooter');
+      if (footer) {
+        footer.textContent = t('org' + session.org) + ' · ' + t('systemTitle');
+      }
     }
 
     fetch('/health').then(r => r.json()).then(h => { if (h.fabricMode === 'mock') document.getElementById('demoBanner').classList.remove('hidden'); }).catch(() => {});

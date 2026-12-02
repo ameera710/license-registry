@@ -13,8 +13,8 @@
   <template id="pageTemplate">
     <div id="roleNotice" class="notice info hidden"></div>
     <div class="grid-2">
-      <section class="card">
-        <div class="card-head"><h2 data-i18n="issueTitle"></h2></div>
+      <section class="card issue-card">
+        <div class="card-head"><h2 data-i18n="issueTitle"></h2><details class="inline-help"><summary aria-label="Information">ⓘ</summary><p data-i18n="issueHelp"></p></details></div>
         <form id="issueForm" autocomplete="off">
           <div class="grid">
             <div class="field"><label data-i18n="licenseId"></label><input type="text" name="licenseId" placeholder="LIC-2025-001" required></div>
@@ -26,7 +26,7 @@
             <div class="field"><label data-i18n="docFile"></label><input type="file" name="file" accept="application/pdf,.pdf"></div>
             <div class="field"><label data-i18n="docCID"></label><input type="text" name="docCID" placeholder="Qm…"></div>
           </div>
-          <p class="help" data-i18n="issueHelp"></p>
+          <p class="help" data-i18n="privateOnly"></p>
           <div class="row" style="margin-top:10px">
             <button type="submit" data-i18n="issueBtn"></button>
             <span id="issueBusy" class="muted small hidden" data-i18n="submitting"></span>
@@ -35,11 +35,11 @@
         <div id="issueNotice" class="notice hidden" style="margin-top:12px"></div>
       </section>
 
-      <section class="card">
+      <section class="card manage-card">
         <div class="card-head"><h2 data-i18n="manageTitle"></h2></div>
-        <form id="loadForm" class="row" autocomplete="off">
-          <input type="text" id="manageId" placeholder="LIC-…" style="max-width:260px" required>
-          <button type="submit" class="btn-ghost" data-i18n="load"></button>
+        <form id="loadForm" class="row manage-search" autocomplete="off">
+          <input type="text" id="manageId" placeholder="LIC-2024-001" required>
+          <button type="submit" data-i18n="load"></button>
         </form>
         <div id="manageNotice" class="notice hidden" style="margin-top:12px"></div>
 

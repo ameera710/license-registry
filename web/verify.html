@@ -11,8 +11,7 @@
 <body>
   <div id="shell" class="shell"></div>
   <template id="pageTemplate">
-    <section class="card">
-      <p class="muted" data-i18n="verifyHelp"></p>
+    <section class="card verify-search">
       <form id="verifyForm" autocomplete="off">
         <div class="grid">
           <div class="field"><label data-i18n="licenseId"></label><input type="text" name="licenseId" placeholder="LIC-2024-001" required></div>
@@ -25,6 +24,7 @@
         </div>
       </form>
       <div id="verifyNotice" class="notice hidden" style="margin-top:12px"></div>
+      <details class="inline-explainer"><summary data-i18n="howVerificationWorks"></summary><p data-i18n="verifyHelp"></p></details>
     </section>
 
     <section id="report" class="hidden">
