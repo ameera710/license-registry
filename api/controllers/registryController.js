@@ -59,7 +59,19 @@ async function getHistory(req, res) {
         const contract = await getContract(req.org);
         const result = await contract.evaluateTransaction('GetHistory', req.params.id);
         const raw = JSON.parse(decoder.decode(result));
-        res.json({ licenseId: req.params.id, timeline: describeHistory(raw), raw });
+        const timeline = describeHistory(raw);
+        if (!canReadPrivate(req.org)) {
+            // Do not expose raw historical values to reader organizations.
+            // Older ledger versions may contain personal fields.
+            res.json({
+                licenseId: req.params.id,
+                timeline: timeline.map(({ timestamp, event, status, org, orgByPolicy }) => ({
+                    timestamp, event, status, org, orgByPolicy,
+                })),
+            });
+        } else {
+            res.json({ licenseId: req.params.id, timeline, raw });
+        }
     } catch (err) {
         res.status(statusFor(err)).json({ error: errorMessage(err) });
     }
