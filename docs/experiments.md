@@ -41,3 +41,26 @@ local environment. They do not establish maximum network capacity
 or represent write transaction performance.
 
 **Evidence:** Local Caliper report: read-performance-report.html.
+
+## Caliper IssueLicense Performance Results
+
+**Date:** December 2, 2026
+
+**Environment:** Isolated Hyperledger Fabric network,
+3 organizations, Raft ordering, licensechannel.
+
+**Tool:** Hyperledger Caliper 0.6.0.
+**Workload:** IssueLicense, 2 workers, 3 load levels.
+
+| Target TPS | Success | Fail | Throughput (TPS) | Avg Latency (s) |
+|---|---:|---:|---:|---:|
+| 10 | 100 | 0 | 10.1 | 0.46 |
+| 25 | 200 | 0 | 25.1 | 0.21 |
+| 50 | 300 | 0 | 50.1 | 0.11 |
+
+All 600 write transactions succeeded with zero failures.
+
+**Limitations:** Results are from a local isolated benchmark.
+The read and write tests used different environments and
+should not be treated as a controlled head-to-head comparison.
+Maximum throughput was not established.

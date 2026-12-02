@@ -1,0 +1,59 @@
+{
+  "test": {
+    "name": "isolated-license-write-performance",
+    "description": "IssueLicense performance on isolated Fabric",
+    "workers": {
+      "number": 2
+    },
+    "rounds": [
+      {
+        "label": "issue-10tps",
+        "txNumber": 100,
+        "rateControl": {
+          "type": "fixed-rate",
+          "opts": {
+            "tps": 10
+          }
+        },
+        "workload": {
+          "module": "workloads/issue-license.js",
+          "arguments": {
+            "prefix": "final1796234451-0"
+          }
+        }
+      },
+      {
+        "label": "issue-25tps",
+        "txNumber": 200,
+        "rateControl": {
+          "type": "fixed-rate",
+          "opts": {
+            "tps": 25
+          }
+        },
+        "workload": {
+          "module": "workloads/issue-license.js",
+          "arguments": {
+            "prefix": "final1796234451-1"
+          }
+        }
+      },
+      {
+        "label": "issue-50tps",
+        "txNumber": 300,
+        "rateControl": {
+          "type": "fixed-rate",
+          "opts": {
+            "tps": 50
+          }
+        },
+        "workload": {
+          "module": "workloads/issue-license.js",
+          "arguments": {
+            "prefix": "final1796234451-2"
+          }
+        }
+      }
+    ]
+  }
+}
