@@ -74,13 +74,21 @@ async function getHistory(req, res) {
 
 async function attachDocument(req, res) {
     try {
+        if (!canReadPrivate(req.org)) {
+            return res.status(403).json({ error: 'Access denied: only SCFHSMSP can modify licenses' });
+        }
+        const contract = await getContract(req.org);
+        const current = JSON.parse(decoder.decode(await contract.evaluateTransaction('ReadLicense', req.params.id)));
+        if (current.status === 'REVOKED') {
+            return res.status(400).json({ error: 'Cannot attach a document to a revoked license' });
+        }
+
         const docHash = req.file ? sha256Hex(req.file.buffer) : (req.body.docHash || '');
 
         let docCID = req.body.docCID || '';
         if (!docCID && req.file) {
             docCID = await addFile(req.file.buffer, req.file.originalname);
         }
-        const contract = await getContract(req.org);
         const result = await contract.submitTransaction('AttachDocument', req.params.id, docHash, docCID);
         res.status(200).json({ ...JSON.parse(decoder.decode(result)), fileName: req.file?.originalname || null });
     } catch (err) {

@@ -137,7 +137,7 @@ describe('license lifecycle through the API', () => {
     });
 
     test('verify can also check that a Transaction ID exists on the ledger', async () => {
-        const h = await api('MOH', 'GET', `/api/licenses/${id}/history`);
+        const h = await api('SCFHS', 'GET', `/api/licenses/${id}/history`);
         const txId = h.body.timeline[0].txId;
         const ok = await api('MOH', 'POST', `/api/licenses/${id}/verify`, { docHash: pdfHash, txId });
         assert.equal(ok.body.txCheck.onLedger, true);
@@ -151,12 +151,18 @@ describe('license lifecycle through the API', () => {
         assert.equal((await api('SCFHS', 'POST', `/api/licenses/${id}/reinstate`)).body.status, 'ACTIVE');
         assert.equal((await api('SCFHS', 'POST', `/api/licenses/${id}/revoke`)).body.status, 'REVOKED');
 
-        const r = await api('MOH', 'GET', `/api/licenses/${id}/history`);
+        const events = ['LicenseIssued', 'DocumentAttached', 'LicenseSuspended', 'LicenseReinstated', 'LicenseRevoked'];
+
+        const r = await api('SCFHS', 'GET', `/api/licenses/${id}/history`);
         assert.equal(r.status, 200);
-        assert.deepEqual(r.body.timeline.map(t => t.event), [
-            'LicenseIssued', 'DocumentAttached', 'LicenseSuspended', 'LicenseReinstated', 'LicenseRevoked',
-        ]);
+        assert.deepEqual(r.body.timeline.map(t => t.event), events);
         assert.ok(r.body.timeline.every(t => t.org === 'SCFHSMSP' && t.orgByPolicy === false && t.txId), 'org comes from the ledger (updatedBy), not from policy');
+
+        const moh = await api('MOH', 'GET', `/api/licenses/${id}/history`);
+        assert.equal(moh.status, 200);
+        assert.deepEqual(moh.body.timeline.map(t => t.event), events);
+        assert.equal(moh.body.raw, undefined);
+        assert.ok(moh.body.timeline.every(t => t.txId === undefined), 'transaction IDs and raw records are restricted to SCFHS');
     });
 
     test('a revoked license verifies as INVALID even with the right file', async () => {
