@@ -14,7 +14,7 @@
   function updateRole() {
     const writer = session.org === 'SCFHS';
     if (writer) roleNotice.classList.add('hidden');
-    else notice(roleNotice, 'info', esc(t('roleNotice', { msp: orgInfo().mspId })));
+    else notice(roleNotice, 'info', esc(t('roleNotice', { msp: t('org' + session.org) })));
     issueForm.querySelector('button[type=submit]').disabled = !writer;
     attachForm.querySelector('button[type=submit]').disabled = !writer;
     refreshButtons();
@@ -33,13 +33,11 @@
     current = lic;
     table.innerHTML = `
       <tr><th>${esc(t('licenseId'))}</th><td><strong>${esc(lic.licenseId)}</strong></td></tr>
-      <tr><th>${esc(t('kStatus'))}</th><td>${badge(lic.status)}${lic.status === 'EXPIRED' ? ` <span class="muted small">${esc(t('computedNote'))}</span>` : ''}</td></tr>
+      <tr><th>${esc(t('kStatus'))}</th><td>${badge(lic.status)}</td></tr>
       <tr><th>${esc(t('kPractitioner'))}</th><td>${lic.private ? `${esc(lic.private.practitionerName)} <span class="muted small">(${esc(lic.private.practitionerId)})</span>` : `<span class="muted small">${esc(t('privateOnly'))}</span>`}</td></tr>
-      <tr><th>${esc(t('kPractitionerHash'))}</th><td><code>${esc(lic.practitionerHash)}</code></td></tr>
       <tr><th>${esc(t('kSpecialty'))}</th><td>${esc(lic.specialty)}</td></tr>
       <tr><th>${esc(t('kDates'))}</th><td>${esc(lic.issueDate)} → ${esc(lic.expiryDate)}</td></tr>
-      <tr><th>${esc(t('kHash'))}</th><td>${lic.docHash ? `<code>${esc(lic.docHash)}</code>` : `<span class="muted small">${esc(t('noDoc'))}</span>`}</td></tr>
-      <tr><th>${esc(t('kCID'))}</th><td>${lic.docCID ? `<code>${esc(lic.docCID)}</code>` : '<span class="muted">—</span>'}</td></tr>`;
+      <tr><th>${esc(t('secDocument'))}</th><td>${esc(t(lic.docHash ? 'docPresent' : 'docMissing'))}</td></tr>`;
     manageBox.classList.remove('hidden');
     refreshButtons();
   }
@@ -64,9 +62,8 @@
       if (file && file.size > 0) {
         const form = new FormData();
         form.append('file', file);
-        form.append('docCID', fd.get('docCID') || '');
         const withDoc = await api('POST', `/api/licenses/${encodeURIComponent(lic.licenseId)}/document`, { form });
-        msg += `<br>${esc(t('docAttached'))} <code>${esc(withDoc.docHash)}</code>`;
+        msg += `<br>${esc(t('documentSaved'))}`;
       }
       notice(issueNotice, 'success', `<div>${msg}</div>`);
       issueForm.reset();

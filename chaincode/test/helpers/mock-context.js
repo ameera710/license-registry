@@ -1,12 +1,5 @@
 'use strict';
 
-/**
- * In-memory stand-in for the Fabric chaincode stub.
- *
- * It implements only the subset of the ChaincodeStub / ClientIdentity API
- * that LicenseContract uses, so the real contract code can run without a
- * Fabric network (unit tests + API mock mode).
- */
 
 class MockLedger {
     constructor() {
@@ -128,11 +121,6 @@ class MockClientIdentity {
     }
 }
 
-/**
- * Build a transaction context the contract can run against.
- * @param {MockLedger} ledger shared ledger (persists across contexts)
- * @param {object} opts { mspId = 'SCFHSMSP', now = Date, transient = {} }
- */
 function makeContext(ledger, opts = {}) {
     const mspId = opts.mspId || 'SCFHSMSP';
     const now = opts.now instanceof Date ? opts.now : new Date(opts.now || Date.now());

@@ -1,7 +1,5 @@
 'use strict';
 
-// Single entry point for controllers: real Fabric Gateway by default,
-// in-memory mock when FABRIC_MODE=mock (development / UI demo only).
 const MODE = (process.env.FABRIC_MODE || 'fabric').toLowerCase();
 
 if (MODE === 'mock') {

@@ -11,19 +11,10 @@
 <body>
   <div id="shell" class="shell"></div>
   <template id="pageTemplate">
-    <div class="card hero">
-      <h2 data-i18n="heroTitle"></h2>
-      <p class="muted" data-i18n="heroText" style="margin-top:6px"></p>
-      <div class="steps">
-        <div class="step"><div class="n">1</div><span data-i18n="step1"></span></div>
-        <div class="step"><div class="n">2</div><span data-i18n="step2"></span></div>
-        <div class="step"><div class="n">3</div><span data-i18n="step3"></span></div>
-      </div>
-    </div>
     <div class="stats" id="stats"></div>
-    <div class="card">
-      <div class="card-head">
-        <div style="flex:1;min-width:220px"><input type="search" id="search" data-i18n-ph="search"></div>
+    <div class="card dashboard-list">
+      <div class="card-head search-toolbar">
+        <div class="search-field"><input type="search" id="search" data-i18n-ph="search"></div>
         <button type="button" class="btn-ghost" id="refresh" data-i18n="refresh"></button>
       </div>
       <div id="dashNotice" class="notice hidden"></div>

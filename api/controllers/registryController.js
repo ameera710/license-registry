@@ -1,14 +1,11 @@
 'use strict';
 
-// Member 3 endpoints: read, history, document attach and verification.
-// Writes go through submitTransaction (ordered + committed), reads through
-// evaluateTransaction (query on one peer, nothing written to the ledger).
-
 const { getContract } = require('../services/fabric');
 const { describeHistory } = require('../services/verifier/history');
 const { buildReport, sha256Hex } = require('../services/verifier/verifier');
 const { readPrivateData } = require('../services/privacy');
 const { ORGS } = require('../config/orgs');
+const { addFile } = require('../services/ipfs/ipfs');
 
 const canReadPrivate = org => ORGS[org] && ORGS[org].mspId === 'SCFHSMSP';
 
@@ -58,7 +55,18 @@ async function getHistory(req, res) {
         const contract = await getContract(req.org);
         const result = await contract.evaluateTransaction('GetHistory', req.params.id);
         const raw = JSON.parse(decoder.decode(result));
-        res.json({ licenseId: req.params.id, timeline: describeHistory(raw), raw });
+        const timeline = describeHistory(raw);
+        if (!canReadPrivate(req.org)) {
+          
+            res.json({
+                licenseId: req.params.id,
+                timeline: timeline.map(({ timestamp, event, status, org, orgByPolicy }) => ({
+                    timestamp, event, status, org, orgByPolicy,
+                })),
+            });
+        } else {
+            res.json({ licenseId: req.params.id, timeline, raw });
+        }
     } catch (err) {
         res.status(statusFor(err)).json({ error: errorMessage(err) });
     }
@@ -67,9 +75,11 @@ async function getHistory(req, res) {
 async function attachDocument(req, res) {
     try {
         const docHash = req.file ? sha256Hex(req.file.buffer) : (req.body.docHash || '');
-        // docCID is filled by the IPFS service once the file is pinned; until
-        // then the caller may pass it explicitly (or leave it empty).
-        const docCID = req.body.docCID || '';
+
+        let docCID = req.body.docCID || '';
+        if (!docCID && req.file) {
+            docCID = await addFile(req.file.buffer, req.file.originalname);
+        }
         const contract = await getContract(req.org);
         const result = await contract.submitTransaction('AttachDocument', req.params.id, docHash, docCID);
         res.status(200).json({ ...JSON.parse(decoder.decode(result)), fileName: req.file?.originalname || null });

@@ -1,13 +1,5 @@
 'use strict';
 
-/**
- * Mock gateway: runs the REAL chaincode (chaincode/lib/license-contract.js)
- * against an in-memory ledger, so the API and the web UI can be developed and
- * demonstrated without a running Fabric network.
- *
- * Enabled with FABRIC_MODE=mock. Never use it for the real deployment.
- */
-
 const { ORGS } = require('../../config/orgs');
 const LicenseContract = require('../../../chaincode/lib/license-contract');
 const { MockLedger, makeContext } = require('../../../chaincode/test/helpers/mock-context');
@@ -28,8 +20,7 @@ function mockContract(org) {
     return {
         submitTransaction: (fn, ...args) => invoke(org.mspId, fn, args),
         evaluateTransaction: (fn, ...args) => invoke(org.mspId, fn, args),
-        // Mirrors Contract.submit(name, { arguments, transientData, endorsingOrganizations })
-        // of @hyperledger/fabric-gateway. Only transientData is honoured, exactly like the real SDK.
+       
         submit: (fn, { arguments: args = [], transientData } = {}) => invoke(org.mspId, fn, args, { transient: transientData }),
     };
 }

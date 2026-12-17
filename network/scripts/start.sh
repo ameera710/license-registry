@@ -4,8 +4,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FABRIC="${FABRIC_NETWORK_DIR:-$ROOT/network/fabric}"
 
-# Use Fabric binaries installed on the host.
-# Optionally set FABRIC_BIN_DIR to their location.
 if [ -n "${FABRIC_BIN_DIR:-}" ]; then
     export PATH="$FABRIC_BIN_DIR:$PATH"
 fi
@@ -16,8 +14,6 @@ for tool in docker peer cryptogen configtxgen configtxlator jq; do
         exit 1
     fi
 done
-# Docker socket: honour DOCKER_HOST (Linux default /var/run/docker.sock,
-# Docker Desktop on macOS usually ~/.docker/run/docker.sock).
 SOCK="${DOCKER_HOST:-/var/run/docker.sock}"
 export DOCKER_SOCK="${SOCK##unix://}"
 IPFS_COMPOSE="$ROOT/network/ipfs/compose-ipfs.yaml"

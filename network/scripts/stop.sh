@@ -10,8 +10,6 @@ if [ ! -d "$FABRIC" ]; then
     exit 1
 fi
 
-# Docker socket: honour DOCKER_HOST (Linux default /var/run/docker.sock,
-# Docker Desktop on macOS usually ~/.docker/run/docker.sock).
 SOCK="${DOCKER_HOST:-/var/run/docker.sock}"
 export DOCKER_SOCK="${SOCK##unix://}"
 

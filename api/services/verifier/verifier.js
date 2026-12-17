@@ -1,14 +1,5 @@
 'use strict';
 
-/**
- * Document / license verifier.
- *
- * Builds the verification report shown on the Verify page:
- *   1. SHA-256 of the uploaded file  vs  docHash stored on the ledger
- *   2. current status (EXPIRED is computed by the chaincode from tx time)
- *   3. the last transaction on the license and who executed it
- *   4. optionally: does a given Transaction ID exist in this license's ledger history
- */
 
 const crypto = require('node:crypto');
 const { describeHistory } = require('./history');
@@ -24,11 +15,6 @@ async function evaluateJson(contract, fn, ...args) {
     return JSON.parse(decoder.decode(bytes));
 }
 
-/**
- * @param contract  Fabric contract (real or mock) for the calling org
- * @param licenseId license to verify
- * @param opts      { fileBuffer?: Buffer, docHash?: string, txId?: string }
- */
 async function buildReport(contract, licenseId, opts = {}) {
     const providedHash = opts.fileBuffer ? sha256Hex(opts.fileBuffer) : (opts.docHash || '').toLowerCase();
 

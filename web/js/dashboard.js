@@ -25,7 +25,7 @@
     tbody.innerHTML = list.map(l => `
       <tr>
         <td><strong>${esc(l.licenseId)}</strong></td>
-        <td>${l.private ? `${esc(l.private.practitionerName)}<div class="muted small">${esc(l.private.practitionerId)}</div>` : `<code title="${esc(t('kPractitionerHash'))}">${esc(String(l.practitionerHash || '').slice(0, 16))}…</code>`}</td>
+        <td>${l.private ? `${esc(l.private.practitionerName)}<div class="muted small">${esc(l.private.practitionerId)}</div>` : `<span class="muted small">${esc(t('privatePractitioner'))}</span>`}</td>
         <td>${esc(l.specialty)}</td>
         <td>${esc(l.expiryDate)}</td>
         <td>${badge(l.status)}</td>

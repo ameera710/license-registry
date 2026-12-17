@@ -10,9 +10,6 @@ class LicenseContract extends Contract {
         }
     }
 
-    // Records which organization executed the write and when (transaction
-    // timestamp, identical on every endorsing peer). Lets the audit trail show
-    // the executing org from the ledger itself instead of inferring it.
     _stamp(ctx, license) {
         license.updatedBy = ctx.clientIdentity.getMSPID();
         license.updatedAt = ctx.stub.getDateTimestamp().toISOString();
@@ -24,10 +21,6 @@ class LicenseContract extends Contract {
         return (license.status === 'ACTIVE' && license.expiryDate < today) ? 'EXPIRED' : license.status;
     }
 
-    // practitionerHash = SHA-256 of the practitioner's national ID, computed by
-    // the API. The clear name / national ID never appear in transaction
-    // arguments (which every channel member can read in the blocks); they go to
-    // the private data collection through SavePrivateLicenseData.
     async IssueLicense(ctx, licenseId, practitionerHash, specialty, issueDate, expiryDate) {
         this._requireSCFHS(ctx);
 
@@ -210,8 +203,6 @@ class LicenseContract extends Contract {
     }
 
     async ListLicenses(ctx) {
-        // Read-only query over every license (partial composite key scan).
-        // EXPIRED is derived from the transaction timestamp, like ReadLicense.
         const iterator = await ctx.stub.getStateByPartialCompositeKey('license', []);
         const licenses = [];
 
@@ -258,11 +249,6 @@ class LicenseContract extends Contract {
     }
 
 
-    // ---------------------------------------------------------------
-    // Document verification (Member 3)
-    // The full PDF lives off-chain (IPFS). Only its SHA-256 hash (docHash)
-    // and content identifier (docCID) are stored on the ledger.
-    // ---------------------------------------------------------------
 
     async AttachDocument(ctx, licenseId, docHash, docCID) {
         this._requireSCFHS(ctx);
@@ -320,8 +306,6 @@ class LicenseContract extends Contract {
 
         const license = JSON.parse(data.toString());
 
-        // Expired is never stored; it is derived from the transaction
-        // timestamp so that every endorsing peer computes the same answer.
         const status = this._computeStatus(ctx, license);
 
         const storedHash = license.docHash || null;
@@ -388,9 +372,7 @@ class LicenseContract extends Contract {
         return JSON.stringify({ licenseId, saved: true });
     }
 
-    // Only collection members (SCFHSMSP) hold this data; a non-member peer has
-    // nothing to return. The explicit MSP check gives a clear error instead of
-    // a collection-level failure.
+ 
     async ReadPrivateLicenseData(ctx, licenseId) {
         this._requireSCFHS(ctx);
 

@@ -1,12 +1,5 @@
 'use strict';
 
-/**
- * Privacy helpers (Member 3 / review point 4).
- *  - hashPractitionerId: the only practitioner identifier stored on-chain.
- *  - savePrivateData / readPrivateData: SCFHS-only private data collection,
- *    sent as TRANSIENT input so it never appears in the transaction arguments
- *    that every channel member can read in the blocks.
- */
 const crypto = require('node:crypto');
 
 const decoder = new TextDecoder();
@@ -23,7 +16,6 @@ async function savePrivateData(contract, licenseId, { practitionerName, practiti
         throw new Error('practitionerName is required');
     }
     const payload = Buffer.from(JSON.stringify({ practitionerName, practitionerId, phone: phone || '' }));
-    // @hyperledger/fabric-gateway option names: arguments, transientData, endorsingOrganizations.
     return contract.submit('SavePrivateLicenseData', {
         arguments: [licenseId],
         transientData: { privateData: payload },
@@ -31,7 +23,6 @@ async function savePrivateData(contract, licenseId, { practitionerName, practiti
     });
 }
 
-/** Returns the private record for SCFHS callers, or null when not available. */
 async function readPrivateData(contract, licenseId) {
     try {
         const bytes = await contract.evaluateTransaction('ReadPrivateLicenseData', licenseId);
