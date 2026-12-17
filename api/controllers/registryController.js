@@ -1,9 +1,5 @@
 'use strict';
 
-// Member 3 endpoints: read, history, document attach and verification.
-// Writes go through submitTransaction (ordered + committed), reads through
-// evaluateTransaction (query on one peer, nothing written to the ledger).
-
 const { getContract } = require('../services/fabric');
 const { describeHistory } = require('../services/verifier/history');
 const { buildReport, sha256Hex } = require('../services/verifier/verifier');
@@ -61,8 +57,7 @@ async function getHistory(req, res) {
         const raw = JSON.parse(decoder.decode(result));
         const timeline = describeHistory(raw);
         if (!canReadPrivate(req.org)) {
-            // Do not expose raw historical values to reader organizations.
-            // Older ledger versions may contain personal fields.
+          
             res.json({
                 licenseId: req.params.id,
                 timeline: timeline.map(({ timestamp, event, status, org, orgByPolicy }) => ({
