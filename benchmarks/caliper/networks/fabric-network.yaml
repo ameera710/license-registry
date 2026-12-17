@@ -1,6 +1,4 @@
-# Hyperledger Caliper 0.6 network configuration (fabric connector, gateway/peer-gateway mode).
-# Run the network first (network/scripts/start.sh --fresh), then
-# network/fabric/organizations/ccp-generate.sh to create the connection profiles.
+
 name: license-registry
 version: "2.0.0"
 
