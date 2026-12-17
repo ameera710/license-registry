@@ -10,9 +10,6 @@ class LicenseContract extends Contract {
         }
     }
 
-    // Records which organization executed the write and when (transaction
-    // timestamp, identical on every endorsing peer). Lets the audit trail show
-    // the executing org from the ledger itself instead of inferring it.
     _stamp(ctx, license) {
         license.updatedBy = ctx.clientIdentity.getMSPID();
         license.updatedAt = ctx.stub.getDateTimestamp().toISOString();
@@ -24,10 +21,6 @@ class LicenseContract extends Contract {
         return (license.status === 'ACTIVE' && license.expiryDate < today) ? 'EXPIRED' : license.status;
     }
 
-    // practitionerHash = SHA-256 of the practitioner's national ID, computed by
-    // the API. The clear name / national ID never appear in transaction
-    // arguments (which every channel member can read in the blocks); they go to
-    // the private data collection through SavePrivateLicenseData.
     async IssueLicense(ctx, licenseId, practitionerHash, specialty, issueDate, expiryDate) {
         this._requireSCFHS(ctx);
 
@@ -388,9 +381,7 @@ class LicenseContract extends Contract {
         return JSON.stringify({ licenseId, saved: true });
     }
 
-    // Only collection members (SCFHSMSP) hold this data; a non-member peer has
-    // nothing to return. The explicit MSP check gives a clear error instead of
-    // a collection-level failure.
+ 
     async ReadPrivateLicenseData(ctx, licenseId) {
         this._requireSCFHS(ctx);
 
