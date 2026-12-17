@@ -228,22 +228,9 @@ or represent write transaction performance.
 
 All 600 write transactions succeeded with zero failures.
 
-**Limitations:** Results are from a local isolated benchmark.
-The read and write tests used different environments and
-should not be treated as a controlled head-to-head comparison.
-Maximum throughput was not established.
+**Limitations:** Benchmarks were conducted in separate local environments. Results reflect performance under the tested workloads and do not establish the network's maximum throughput.
 
 
 
-## Performance evidence and screenshots
 
-- [ReadLicense Caliper HTML report](docs/performance/read-performance-report.html)
-- [IssueLicense Caliper HTML report](docs/performance/write-performance-report.html)
-- [Web interface screenshots](docs/screenshots/)
-- [Postman API collection](tests/api/license-registry.postman_collection.json)
 
-## Public demo hosting (optional)
-
-A cloud VM with Docker can run the actual Fabric network and API. The provided `render.yaml` and `vercel.json` support mock-mode web demonstrations; mock ledger data does not persist and serverless instances may have separate ledgers. Those deployment configurations have not been confirmed through a live deployment from this repository.
-
-**Security note:** Organization passwords are a prototype-level authentication mechanism, not a replacement for production identity management. Do not expose any local secrets or MSP private keys.
