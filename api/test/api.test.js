@@ -1,8 +1,5 @@
 'use strict';
 
-// API integration tests (run with: npm test inside api/).
-// They start the Express app with FABRIC_MODE=mock so the REAL chaincode runs
-// on an in-memory ledger. No Docker / Fabric network is needed.
 
 process.env.FABRIC_MODE = 'mock';
 process.env.MOCK_SEED = 'false';

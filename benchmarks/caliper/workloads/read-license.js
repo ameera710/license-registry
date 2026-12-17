@@ -2,7 +2,6 @@
 
 const { WorkloadModuleBase } = require('@hyperledger/caliper-core');
 
-/** Evaluates ReadLicense on ids created by the matching issue round. */
 class ReadLicenseWorkload extends WorkloadModuleBase {
     async submitTransaction() {
         const n = 1 + Math.floor(Math.random() * this.roundArguments.count);

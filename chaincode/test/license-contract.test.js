@@ -1,11 +1,5 @@
 'use strict';
 
-// Unit tests for LicenseContract (run with: npm test inside chaincode/).
-// They cover the two things the project description asks us to prove:
-//   1. access control  – only SCFHSMSP can write
-//   2. state machine   – only the allowed status transitions succeed
-// plus the Member-3 functions: ReadLicense (computed EXPIRED), GetHistory,
-// AttachDocument and VerifyDocument.
 
 const { test, describe, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
@@ -152,7 +146,6 @@ describe('ReadLicense computes EXPIRED from the transaction timestamp', () => {
         const license = JSON.parse(await contract.ReadLicense(ctx, 'LIC-001'));
         assert.equal(license.status, 'EXPIRED');
 
-        // stored state is untouched (EXPIRED is derived, never written)
         const stored = JSON.parse((await ctx.stub.getState(ctx.stub.createCompositeKey('license', ['LIC-001']))).toString());
         assert.equal(stored.status, 'ACTIVE');
     });

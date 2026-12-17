@@ -3,7 +3,6 @@
 const crypto = require('node:crypto');
 const { WorkloadModuleBase } = require('@hyperledger/caliper-core');
 
-/** Submits IssueLicense transactions with unique ids: <prefix>-<worker>-<n>. */
 class IssueLicenseWorkload extends WorkloadModuleBase {
     constructor() {
         super();

@@ -29,7 +29,6 @@
       </div>`;
 
     const c = r.checks;
-    // Do not report the document as verified when no document was uploaded.
     const hashState = c.hashMatch == null ? 'skip' : (c.hashMatch ? 'pass' : 'fail');
     const checkItems = [
       ['statusValid', !!c.statusValid, 'licenseStatusChecked', c.statusValid ? 'licenseActive' : 'licenseInactive'],

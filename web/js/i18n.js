@@ -1,6 +1,5 @@
 'use strict';
 
-/* English / Arabic dictionary. Keys are used with data-i18n="key" in HTML and t('key') in JS. */
 const I18N = {
   en: {
     connectedSimple: 'Connected', privatePractitioner: 'Personal details restricted',

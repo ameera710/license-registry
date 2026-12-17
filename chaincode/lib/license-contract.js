@@ -203,8 +203,6 @@ class LicenseContract extends Contract {
     }
 
     async ListLicenses(ctx) {
-        // Read-only query over every license (partial composite key scan).
-        // EXPIRED is derived from the transaction timestamp, like ReadLicense.
         const iterator = await ctx.stub.getStateByPartialCompositeKey('license', []);
         const licenses = [];
 
@@ -251,11 +249,6 @@ class LicenseContract extends Contract {
     }
 
 
-    // ---------------------------------------------------------------
-    // Document verification (Member 3)
-    // The full PDF lives off-chain (IPFS). Only its SHA-256 hash (docHash)
-    // and content identifier (docCID) are stored on the ledger.
-    // ---------------------------------------------------------------
 
     async AttachDocument(ctx, licenseId, docHash, docCID) {
         this._requireSCFHS(ctx);
@@ -313,8 +306,6 @@ class LicenseContract extends Contract {
 
         const license = JSON.parse(data.toString());
 
-        // Expired is never stored; it is derived from the transaction
-        // timestamp so that every endorsing peer computes the same answer.
         const status = this._computeStatus(ctx, license);
 
         const storedHash = license.docHash || null;

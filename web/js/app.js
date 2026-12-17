@@ -1,11 +1,5 @@
 'use strict';
 
-/**
- * Shared front-end: app shell (sidebar, organization card, language switch),
- * API client and formatting helpers.
- * The browser never talks to Fabric directly: every request goes through the
- * REST API, which signs the transaction with the Fabric identity of the selected organization.
- */
 (function () {
   const { t, applyI18n, setLang, currentLang } = window.I18n;
 
@@ -116,7 +110,6 @@
         </div>
       </div>`;
 
-    // move the page template into the shell
     const tpl = document.getElementById('pageTemplate');
     document.getElementById('page').appendChild(tpl.content.cloneNode(true));
     applyI18n(document);
