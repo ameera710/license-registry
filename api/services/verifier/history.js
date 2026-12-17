@@ -1,12 +1,6 @@
 'use strict';
 
-/**
- * Turns the raw GetHistory output (one ledger version per write) into a
- * human-readable audit trail: which event happened, when, by which org.
- *
- * The event name is inferred by diffing consecutive versions, which keeps
- * the on-chain record minimal (no extra "eventType" field is stored).
- */
+
 
 const EVENT_BY_STATUS = {
     SUSPENDED: 'LicenseSuspended',
@@ -14,9 +8,7 @@ const EVENT_BY_STATUS = {
     REVOKED: 'LicenseRevoked',
 };
 
-// Only SCFHSMSP can execute write functions (enforced inside the chaincode by
-// _requireSCFHS). If a version carries an explicit updatedBy field we show it,
-// otherwise the writer is SCFHSMSP by policy.
+
 const WRITER_BY_POLICY = 'SCFHSMSP';
 
 function describeChange(prev, curr) {
@@ -36,8 +28,7 @@ function describeChange(prev, curr) {
 }
 
 function describeHistory(rawHistory) {
-    // Fabric does not guarantee a display order for history results, so sort
-    // oldest -> newest by the transaction timestamp (stable for equal values).
+   
     const ordered = rawHistory
         .map((entry, index) => ({ entry, index }))
         .sort((a, b) => (String(a.entry.timestamp).localeCompare(String(b.entry.timestamp))) || (a.index - b.index))
