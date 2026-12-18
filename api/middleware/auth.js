@@ -13,10 +13,10 @@ function authenticate(req, res, next) {
     const org = req.header('x-org');
     const password = req.header('x-password');
 
-    if (!ORGS[org] || !safeEqual(password, process.env[`${org}_PASSWORD`])) {
+    const expected = process.env[`${org}_PASSWORD`];
+    if (!ORGS[org] || !expected || !safeEqual(password, expected)) {
         return res.status(401).json({ error: 'Invalid organization or password' });
     }
-
     req.org = org;
     next();
 }
