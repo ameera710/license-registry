@@ -39,7 +39,7 @@
       checkItems.push(['txChecked', !!c.txIdOnLedger, 'transactionChecked', c.txIdOnLedger ? 'transactionConfirmed' : 'transactionMissing']);
     }
     document.getElementById('checks').innerHTML = checkItems.map(([key, value, title, msg]) => {
-      const state = value === 'skip' ? 'skip' : value ? 'pass' : 'fail';
+      const state = value === 'skip' || value === 'fail' ? value : value ? 'pass' : 'fail';
       const symbol = state === 'pass' ? '✓' : state === 'fail' ? '✕' : '–';
       return `<li class="${state}"><span class="icon">${symbol}</span><div><strong>${esc(t(title))}</strong><small>${esc(t(msg))}</small></div></li>`;
     }).join('');
